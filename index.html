@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0e7490">
 <title>도쿄 가족여행 계획 앱</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -59,6 +61,21 @@
   .v-att{display:flex;gap:8px;align-items:baseline;padding:5px 8px;background:#f8fafc;border:1px solid var(--line);border-radius:10px;margin:4px 0;font-size:14px}
   .v-att .an{font-weight:700;color:#0f172a;white-space:nowrap}
   .v-att .ad{color:var(--muted);font-size:13px}
+  .near-food{margin:10px 4px 6px;padding:10px 12px;background:#fffdf0;border:1px dashed #f5c542;border-radius:12px}
+  .near-food .nf-title{font-size:14px;font-weight:800;color:#92610e;margin-bottom:6px}
+  .near-food .nf-title .hint{font-weight:400;color:var(--muted);font-size:11px;margin-left:4px}
+  .near-food .nf-row{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:7px 2px;border-top:1px dashed #e8e0c8;flex-wrap:wrap}
+  .near-food .nf-row:first-of-type{border-top:0}
+  .near-food .nf-main{flex:1;min-width:0}
+  .near-food .nf-head-line{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+  .near-food .nf-name{font-weight:700;font-size:15px;color:#0f172a}
+  .near-food .nf-dist{font-size:12px;color:var(--muted);white-space:nowrap}
+  .near-food .nf-info{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;margin-top:2px}
+  .near-food .nf-empty{font-size:13px;color:var(--muted);padding:6px 2px}
+  .near-food .nf-links{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .vnext{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 6% 2px;padding:9px 12px;background:#f0f9ff;border:1px dashed #bae6fd;border-radius:10px;font-size:14px;color:#0c4a6e}
+  .vnext .vnext-arrow{font-size:16px;color:#0369a1;font-weight:800}
+  .vnext a{color:#0369a1;font-weight:700;text-decoration:none;margin-left:auto}
   .hint{font-size:12px;color:var(--muted);margin:6px 0 0}
   .pill{display:inline-block;background:var(--accent-soft);color:#0c4a6e;border:1px solid #bae6fd;
     border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600}
@@ -237,6 +254,62 @@
   .view-storage .storage-ja{font-size:13px;color:var(--muted);margin-top:2px;line-height:1.35}
   .view-storage .storage-link{display:inline-flex;align-items:center;gap:6px;background:#fff;color:#075985;
     border:1px solid #bae6fd;border-radius:10px;padding:9px 14px;font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap;flex:0 0 auto}
+  /* ===== 9차: 시간표 보기 ===== */
+  .day-view-tabs{display:flex;gap:6px;margin:0 0 10px}
+  .day-view-tabs button{flex:1;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--muted);font-weight:800;font-size:14px;font-family:inherit;cursor:pointer}
+  .day-view-tabs button.on{background:#0f172a;color:#fff;border-color:#0f172a}
+  .day-view-card[data-tview="timeline"] .list-wrap{display:none}
+  .day-view-card[data-tview="list"] .timeline-wrap{display:none}
+  .tl-track{position:relative;margin:6px 0 12px 46px;border-left:2px solid #e5e7eb}
+  .tl-line{position:absolute;left:0;right:0;border-top:1px solid #f1f5f9;pointer-events:none}
+  .tl-line.h{border-top:1px solid #e2e8f0}
+  .tl-hlabel{position:absolute;left:-46px;width:40px;font-size:11px;font-weight:700;color:#94a3b8;text-align:right;transform:translateY(-50%);font-variant-numeric:tabular-nums;pointer-events:none}
+  .tl-fixed{position:absolute;left:0;right:0;background:#eef2f7;border:1px dashed #cbd5e1;border-radius:10px;padding:6px 10px;font-size:12px;color:#475569;overflow:hidden;z-index:1}
+  .tl-fixed .tl-fixed-label{font-weight:800;font-size:12px}
+  .tl-fixed .tl-fixed-sub{font-size:11px;color:#64748b;margin-top:2px}
+  .tl-slot{position:absolute;left:0;right:0;border:1px solid var(--line);border-left:6px solid #f97316;border-radius:12px;background:#fff;padding:6px 10px;padding-right:74px;cursor:pointer;overflow:hidden;z-index:2;box-shadow:0 2px 8px rgba(15,23,42,.06)}
+  .tl-slot:hover{box-shadow:0 4px 14px rgba(15,23,42,.14)}
+  .tl-slot.sel{outline:3px solid #0f172a;outline-offset:1px}
+  .tl-slot.overlap{border-color:#ef4444;box-shadow:inset 0 0 0 1.5px #ef4444}
+  .tl-slot .tl-slot-name{font-weight:800;font-size:14px;color:#0f172a;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tl-slot .tl-slot-meta{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.35}
+  .tl-slot .tl-slot-dir{position:absolute;right:6px;top:6px;font-size:11px;font-weight:800;color:#fff;background:#0e7490;border-radius:6px;padding:4px 8px;text-decoration:none;white-space:nowrap}
+  .tl-slot .tl-slot-dir:hover{filter:brightness(1.1)}
+  .tl-overlap-tag{display:inline-flex;align-items:center;gap:4px;margin-top:4px;font-size:11px;font-weight:800;color:#b91c1c;background:#fee2e2;border:1px solid #fca5a5;border-radius:6px;padding:2px 6px;white-space:nowrap}
+  .tl-travel{position:absolute;left:2px;right:2px;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:1}
+  .tl-travel span{font-size:10px;color:#64748b;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:999px;padding:2px 8px;white-space:nowrap}
+  .tl-untimed{margin:8px 0 2px;padding:8px 10px;background:#f8fafc;border:1px dashed var(--line);border-radius:12px}
+  .tl-untimed-title{font-size:12px;font-weight:800;color:#64748b;margin-bottom:6px;letter-spacing:.04em}
+  .tl-untimed-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 8px;border-radius:10px;cursor:pointer;background:#fff;border:1px solid var(--line);margin:4px 0;font-size:14px}
+  .tl-untimed-row.sel{outline:3px solid #0f172a;outline-offset:1px}
+  .tl-untimed-row .tl-tag{font-size:10px;font-weight:800;color:#92400e;background:#fef3c7;border:1px solid #fde68a;border-radius:6px;padding:2px 6px}
+  .tl-editor{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding:10px 12px;background:#0f172a;color:#fff;border-radius:14px}
+  .tl-editor .tl-editor-name{font-weight:800;font-size:14px;flex:1 1 100%;line-height:1.35}
+  .tl-editor label{display:flex;align-items:center;gap:6px;font-size:12px;color:#cbd5e1;margin:0;font-weight:700}
+  .tl-editor input[type=time]{width:auto;padding:7px 9px;font-size:14px;border-radius:8px;border:0;background:#fff}
+  .tl-dur{display:flex;gap:4px;flex-wrap:wrap}
+  .tl-dur button{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer}
+  .tl-dur button.on{background:#fff;color:#0f172a;border-color:#fff}
+  .tl-editor select{max-width:190px;padding:7px 8px;font-size:12px;border-radius:8px;border:0;background:#fff;color:#0f172a}
+  .tl-editor .tl-btn{background:#fff;color:#0f172a;border:0;border-radius:8px;padding:7px 11px;font-size:12px;font-weight:800;cursor:pointer}
+  .tl-editor .tl-btn.danger{background:#fecaca;color:#b91c1c}
+  .tl-add{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:#fff}
+  .tl-add-head{font-size:14px;font-weight:800;color:#0f172a;margin-bottom:8px}
+  .tl-add-row{display:flex;gap:8px}
+  .tl-add-row input{flex:1;padding:9px 11px;border:1px solid var(--line);border-radius:10px;font-size:14px;min-width:0}
+  .tl-add-row button{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:9px 14px;font-weight:800;font-size:14px;cursor:pointer;white-space:nowrap}
+  .tl-add-sec{margin-top:8px}
+  .tl-add-sec-title{font-size:12px;font-weight:800;color:#64748b;margin:10px 0 6px;letter-spacing:.02em}
+  .tl-sug{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;background:#f8fafc;border:1px solid var(--line);border-radius:10px;margin:4px 0;cursor:pointer;text-align:left;font-family:inherit}
+  .tl-sug:hover{background:#e0f2fe}
+  .tl-sug .sn{font-weight:700;font-size:13px;color:#0f172a}
+  .tl-sug .sd{font-size:11px;color:var(--muted);white-space:nowrap}
+  @media (max-width:600px){
+    .tl-track{margin-left:36px}
+    .tl-hlabel{left:-36px;width:32px;font-size:10px}
+    .tl-slot{padding-right:60px}
+    .tl-slot .tl-slot-name{font-size:13px}
+  }
   @media print{
     header,.wx-strip,.map-tools,#map,#mapNote,.map-legend,.banner,#editMode,#hotelModal,#toast,footer,.no-print,.day-tabs,.view-storage{display:none!important}
     body{background:#fff}
@@ -244,7 +317,26 @@
     .card{box-shadow:none;border:none;padding:0;margin:0}
     .day-view-card{box-shadow:none;border:1px solid #ddd;page-break-after:always;margin-bottom:0}
     .next-dest{display:none!important}
+    .day-view-tabs,.timeline-wrap,.tl-editor,.tl-add{display:none!important}
+    .day-view-card .list-wrap{display:block!important}
   }
+
+  /* 10차: Google 지도 장소 / 공유 대상 창 */
+  .gmap-tag{display:inline-flex;align-items:center;gap:4px;margin-left:6px;font-size:11px;font-weight:800;color:#075985;background:#e0f2fe;border:1px solid #bae6fd;border-radius:999px;padding:2px 8px;white-space:nowrap;vertical-align:middle}
+  .gmap-tag.no-pin{background:#f3f4f6;color:#6b7280;border-color:#e5e7eb}
+  .paste-confirm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;padding:10px 12px;border:1px solid #fcd34d;background:#fffbeb;border-radius:12px;font-size:13px}
+  .paste-confirm .pc-text{flex:1;min-width:180px;font-weight:700;color:#78350f}
+  #shareModal{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:9500;display:none;align-items:center;justify-content:center;padding:16px}
+  #shareModal.open{display:flex}
+  .share-box{background:#fff;border-radius:16px;padding:20px;max-width:420px;width:100%;box-shadow:0 16px 48px rgba(0,0,0,.3)}
+  .share-box h2{margin:0 0 6px;font-size:18px}
+  .share-name{font-size:14px;color:#374151;margin:0 0 10px;font-weight:700;word-break:break-all}
+  .share-days{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+  .share-days button{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer}
+  .share-days button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .share-time-row{display:flex;gap:8px;align-items:center;margin:10px 0 4px}
+  .share-time-row input[type="time"]{flex:1}
+  #shareModal .share-cancel{width:100%;margin-top:8px}
   #lockScreen{position:fixed;inset:0;background:#0f172a;z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px}
   #lockScreen.hidden{display:none}
   .lock-card{background:#fff;border-radius:16px;padding:28px 24px;max-width:380px;width:100%;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.35)}
@@ -381,7 +473,7 @@
         <label for="hotelAddrEn">주소 (영문)</label><input type="text" id="hotelAddrEn" placeholder="예: 1-2-3 Shibuya, Shibuya-ku, Tokyo">
         <label for="hotelAddrJa">주소 (일본어, 택시 기사에게 보여 주기용)</label><input type="text" id="hotelAddrJa" placeholder="예: 〒150-0002 東京都渋谷区 ...">
         <label for="hotelTel">전화</label><input type="text" id="hotelTel" placeholder="+81-3-0000-0000">
-        <label for="hotelStation">가까운 역 / 지역</label><input type="text" id="hotelStation" placeholder="예: 주요 역">
+        <label for="hotelStation">가까운 역 / 지역</label><input type="text" id="hotelStation" placeholder="예: 시부야역">
         <div class="row2">
           <div><label for="checkin">체크인</label><input type="date" id="checkin"></div>
           <div><label for="checkout">체크아웃</label><input type="date" id="checkout"></div>
@@ -473,11 +565,22 @@
   </div>
 </div>
 
+<div id="shareModal" role="dialog" aria-modal="true">
+  <div class="share-box">
+    <h2>🗺️ 어느 날, 몇 시에 넣을까요?</h2>
+    <p class="share-name" id="shareName"></p>
+    <div class="share-days" id="shareDays"></div>
+    <label for="shareTime" style="display:block;font-size:12px;font-weight:700;color:#374151;margin:8px 0 4px">시각</label>
+    <div class="share-time-row"><input type="time" id="shareTime" value="10:00"><button class="btn" id="shareOkBtn" type="button">넣기</button></div>
+    <button class="btn ghost share-cancel" id="shareCancelBtn" type="button">취소</button>
+  </div>
+</div>
+
 <div id="toast"><span id="toastMsg"></span><button id="toastUndo" type="button">되돌리기</button></div>
 
 <script id="trip-data" type="application/json">
 {
- "_note": "Claude가 작성(2026-11-30). 좌표는 대략 100m 안팎 정확도의 지도 표시용. 길찾기 링크는 좌표 대신 q(일본어 이름)를 써서 Google이 정확한 장소를 찾게 한다. 이 파일 내용을 바꾸지 말고 그대로 앱에 넣는다.",
+ "_note": "Claude가 작성(2026-11-30). 좌표는 대략 100m 안팎 정확도의 지도 표시용. 길찾기 링크는 좌표 대신 q(일본어 이름)를 써서 Google이 정확한 장소를 찾게 한다. 이 파일 내용을 바꾸지 말고 그대로 앱에 넣는다. 12-01 추가 25곳: 주소는 공식·식당 안내 사이트 2곳 이상 대조. 좌표는 지도 표시용 어림값. 영업시간은 바뀌므로 앱에서 '가기 전 확인'으로 둔다.",
  "airport": {
   "T1": {
    "label": "나리타 공항 제1터미널",
@@ -957,8 +1060,8 @@
    "ja": "東京ドームシティ",
    "lat": 35.7056,
    "lon": 139.7519,
-   "station": "스이도바시역 / 고라쿠엔역",
-   "line": "JR 주오·소부선, 도에이 미타선 / 도쿄 메트로 마루노우치선·난보쿠선 (숙소 도보권)",
+   "station": "고라쿠엔역",
+   "line": "JR 주오·소부선, 도에이 미타선 / 도쿄 메트로 마루노우치선·난보쿠선",
    "nearby": [
     {
      "n": "도쿄돔",
@@ -1180,96 +1283,512 @@
      "d": "도보 약 15분"
     }
    ]
+  },
+  {
+   "name": "닌텐도 도쿄·포켓몬 센터 시부야",
+   "ja": "Nintendo TOKYO / ポケモンセンターシブヤ",
+   "q": "Nintendo TOKYO",
+   "lat": 35.6622,
+   "lon": 139.6985,
+   "station": "시부야역",
+   "line": "도보 약 7분 (시부야 파르코 6층)",
+   "tags": [
+    "쇼핑",
+    "게임"
+   ],
+   "info": "주소 15-1 Udagawacho, Shibuya-ku, 시부야 파르코 6층. 두 가게가 같은 층에 있다. 대개 10~21시(가기 전 확인).",
+   "nearby": [
+    {
+     "n": "MEGA 돈키호테 시부야 본점",
+     "d": "도보 약 3분"
+    },
+    {
+     "n": "미야시타 파크",
+     "d": "도보 약 7분"
+    }
+   ]
+  },
+  {
+   "name": "미야시타 파크",
+   "ja": "MIYASHITA PARK",
+   "q": "MIYASHITA PARK",
+   "lat": 35.6618,
+   "lon": 139.7023,
+   "station": "시부야역",
+   "line": "도보 약 3분",
+   "tags": [
+    "쇼핑"
+   ],
+   "info": "옥상 공원이 있는 쇼핑몰.",
+   "nearby": [
+    {
+     "n": "시부야 스크램블 교차로",
+     "d": "도보 약 5분"
+    },
+    {
+     "n": "캣 스트리트",
+     "d": "도보 약 10분"
+    }
+   ]
+  },
+  {
+   "name": "라포레 하라주쿠",
+   "ja": "ラフォーレ原宿",
+   "q": "ラフォーレ原宿",
+   "lat": 35.669,
+   "lon": 139.7051,
+   "station": "메이지진구마에역",
+   "line": "도쿄 메트로 지요다선·후쿠토신선 (하라주쿠역 도보 약 5분)",
+   "tags": [
+    "패션"
+   ],
+   "info": "10대·20대 패션 매장이 모인 건물.",
+   "nearby": [
+    {
+     "n": "하라주쿠 다케시타 거리",
+     "d": "도보 약 5분"
+    },
+    {
+     "n": "오모테산도 힐스",
+     "d": "도보 약 5분"
+    }
+   ]
+  },
+  {
+   "name": "팀랩 보더리스 (아자부다이 힐스)",
+   "ja": "チームラボボーダレス 麻布台ヒルズ",
+   "q": "teamLab Borderless Azabudai Hills",
+   "lat": 35.6606,
+   "lon": 139.7404,
+   "station": "가미야초역",
+   "line": "도쿄 메트로 히비야선, 역과 바로 연결",
+   "tags": [
+    "전시",
+    "꼭 볼 만한 곳"
+   ],
+   "info": "주소 1-2-4 Azabudai, Minato-ku, 아자부다이 힐스 가든플라자 B 지하 1층. 날짜·시간 지정 예매제.",
+   "nearby": [
+    {
+     "n": "도쿄 타워",
+     "d": "도보 약 10분"
+    },
+    {
+     "n": "롯폰기 힐스",
+     "d": "도보 약 15분"
+    }
+   ]
+  },
+  {
+   "name": "아키하바라 라디오회관",
+   "ja": "秋葉原ラジオ会館",
+   "q": "秋葉原ラジオ会館",
+   "lat": 35.6983,
+   "lon": 139.7717,
+   "station": "아키하바라역",
+   "line": "JR 전기상가 출구 바로 앞",
+   "tags": [
+    "전자제품",
+    "게임"
+   ],
+   "info": "피규어·카드·애니 상품 가게가 층마다 있는 건물.",
+   "nearby": [
+    {
+     "n": "요도바시 아키바",
+     "d": "도보 약 5분"
+    },
+    {
+     "n": "간다 묘진",
+     "d": "도보 약 15분"
+    }
+   ]
+  },
+  {
+   "name": "나카노 브로드웨이",
+   "ja": "中野ブロードウェイ",
+   "q": "中野ブロードウェイ",
+   "lat": 35.7088,
+   "lon": 139.6656,
+   "station": "나카노역",
+   "line": "JR 주오선",
+   "tags": [
+    "쇼핑",
+    "게임"
+   ],
+   "info": "애니·피규어·옛 게임 중고 가게가 모인 상가.",
+   "nearby": [
+    {
+     "n": "나카노 선몰 상점가",
+     "d": "역에서 이어지는 아케이드"
+    }
+   ]
+  },
+  {
+   "name": "신주쿠 오모이데요코초",
+   "ja": "思い出横丁",
+   "q": "思い出横丁",
+   "lat": 35.6931,
+   "lon": 139.6996,
+   "station": "신주쿠역",
+   "line": "서쪽 출구 도보 약 1분",
+   "tags": [
+    "맛집",
+    "골목"
+   ],
+   "info": "꼬치구이 작은 가게가 모인 골목. 주소 1-2 Nishi-Shinjuku 일대. 자리가 좁다.",
+   "nearby": [
+    {
+     "n": "도쿄도청 전망대",
+     "d": "도보 약 10분"
+    },
+    {
+     "n": "가부키초 고질라 머리",
+     "d": "도보 약 10분"
+    }
+   ]
+  },
+  {
+   "name": "간다 묘진",
+   "ja": "神田明神",
+   "q": "神田明神",
+   "lat": 35.702,
+   "lon": 139.7679,
+   "station": "스에히로초역 / 오차노미즈역",
+   "line": "도쿄 메트로 긴자선 / JR 주오·소부선",
+   "tags": [
+    "명소"
+   ],
+   "info": "아키하바라 옆 신사. 숙소에서 가깝다.",
+   "nearby": [
+    {
+     "n": "아키하바라",
+     "d": "도보 약 10분"
+    },
+    {
+     "n": "유시마 세이도",
+     "d": "도보 약 5분"
+    }
+   ]
+  },
+  {
+   "name": "고이시카와 고라쿠엔",
+   "ja": "小石川後楽園",
+   "q": "小石川後楽園",
+   "lat": 35.7059,
+   "lon": 139.7496,
+   "station": "이다바시역 / 고라쿠엔역",
+   "line": "숙소에서 도보 약 5분",
+   "tags": [
+    "정원",
+    "숙소 근처"
+   ],
+   "info": "에도 시대 일본 정원. 연말연시 휴원 기간은 가기 전 확인.",
+   "nearby": [
+    {
+     "n": "도쿄돔 시티",
+     "d": "도보 약 5분"
+    }
+   ]
+  },
+  {
+   "name": "하마리큐 정원",
+   "ja": "浜離宮恩賜庭園",
+   "q": "浜離宮恩賜庭園",
+   "lat": 35.66,
+   "lon": 139.7633,
+   "station": "시오도메역",
+   "line": "도에이 오에도선, 유리카모메",
+   "tags": [
+    "정원"
+   ],
+   "info": "바닷물을 끌어들인 정원. 연말연시 휴원 기간은 가기 전 확인.",
+   "nearby": [
+    {
+     "n": "쓰키지 장외시장",
+     "d": "도보 약 15분"
+    }
+   ]
+  },
+  {
+   "name": "갓파바시 도구 거리",
+   "ja": "かっぱ橋道具街",
+   "q": "かっぱ橋道具街",
+   "lat": 35.7138,
+   "lon": 139.7884,
+   "station": "다와라마치역",
+   "line": "도쿄 메트로 긴자선 (센소지 도보 약 10분)",
+   "tags": [
+    "쇼핑"
+   ],
+   "info": "주방용품·칼·그릇·음식 모형 가게 거리.",
+   "nearby": [
+    {
+     "n": "센소지",
+     "d": "도보 약 10분"
+    }
+   ]
+  },
+  {
+   "name": "야나카 긴자",
+   "ja": "谷中銀座商店街",
+   "q": "谷中銀座商店街",
+   "lat": 35.7276,
+   "lon": 139.766,
+   "station": "닛포리역",
+   "line": "JR 야마노테선 (서쪽 출구 도보 약 5분)",
+   "tags": [
+    "거리"
+   ],
+   "info": "옛 동네 분위기의 상점가. 고양이 거리로도 알려짐.",
+   "nearby": [
+    {
+     "n": "야나카 묘지",
+     "d": "도보 약 5분"
+    }
+   ]
+  },
+  {
+   "name": "나카메구로",
+   "ja": "中目黒",
+   "q": "中目黒駅",
+   "lat": 35.644,
+   "lon": 139.699,
+   "station": "나카메구로역",
+   "line": "도큐 도요코선, 도쿄 메트로 히비야선",
+   "tags": [
+    "거리",
+    "카페"
+   ],
+   "info": "메구로 강을 따라 카페와 편집숍이 있는 동네.",
+   "nearby": [
+    {
+     "n": "스타벅스 리저브 로스터리 도쿄",
+     "d": "도보 약 10분"
+    }
+   ]
+  },
+  {
+   "name": "이치란 시부야점",
+   "ja": "一蘭 渋谷店",
+   "q": "一蘭 渋谷店",
+   "lat": 35.6609,
+   "lon": 139.7003,
+   "station": "시부야역",
+   "line": "도보 약 3분",
+   "tags": [
+    "맛집"
+   ],
+   "info": "돈코츠 라멘. 주소 1-22-7 Jinnan B1F. 공식 사이트 기준 24시간(바뀔 수 있음). 혼자 칸막이 자리.",
+   "nearby": [
+    {
+     "n": "시부야 파르코",
+     "d": "도보 약 3분"
+    }
+   ]
+  },
+  {
+   "name": "규카츠 모토무라 시부야점",
+   "ja": "牛かつもと村 渋谷店",
+   "q": "牛かつもと村 渋谷店",
+   "lat": 35.6585,
+   "lon": 139.7048,
+   "station": "시부야역",
+   "line": "동쪽 출구 도보 약 4분",
+   "tags": [
+    "맛집"
+   ],
+   "info": "규카츠(소고기 커틀릿). 주소 3-18-10 Shibuya B1F. 예약 불가, 줄이 길다.",
+   "nearby": [
+    {
+     "n": "시부야 스카이",
+     "d": "도보 약 5분"
+    }
+   ]
+  },
+  {
+   "name": "우오베이 시부야 도겐자카점",
+   "ja": "魚べい 渋谷道玄坂店",
+   "q": "魚べい 渋谷道玄坂店",
+   "lat": 35.6587,
+   "lon": 139.697,
+   "station": "시부야역",
+   "line": "도보 약 5분 (SHIBUYA 109 뒤 골목)",
+   "tags": [
+    "맛집"
+   ],
+   "info": "화면으로 주문하는 회전초밥. 값이 싸고 가족 식사에 무난. 주소 2-29-11 Dogenzaka 1층.",
+   "nearby": [
+    {
+     "n": "SHIBUYA 109",
+     "d": "도보 약 2분"
+    }
+   ]
+  },
+  {
+   "name": "아후리 하라주쿠",
+   "ja": "AFURI 原宿",
+   "q": "AFURI 原宿",
+   "lat": 35.6735,
+   "lon": 139.7075,
+   "station": "하라주쿠역",
+   "line": "도보 약 4분",
+   "tags": [
+    "맛집"
+   ],
+   "info": "유자 시오 라멘. 주소 3-63-1 Sendagaya, 그란데 포레스타 1층. 예약 불가.",
+   "nearby": [
+    {
+     "n": "하라주쿠 다케시타 거리",
+     "d": "도보 약 5분"
+    }
+   ]
+  },
+  {
+   "name": "하라주쿠 교자로",
+   "ja": "原宿餃子樓",
+   "q": "原宿餃子樓",
+   "lat": 35.6683,
+   "lon": 139.7058,
+   "station": "메이지진구마에역",
+   "line": "도보 약 4분",
+   "tags": [
+    "맛집"
+   ],
+   "info": "군만두·물만두 전문, 값이 싸다. 주소 6-2-4 Jingumae 1층.",
+   "nearby": [
+    {
+     "n": "캣 스트리트",
+     "d": "도보 약 3분"
+    },
+    {
+     "n": "오모테산도 힐스",
+     "d": "도보 약 5분"
+    }
+   ]
+  },
+  {
+   "name": "돈카츠 마이센 아오야마 본점",
+   "ja": "とんかつ まい泉 青山本店",
+   "q": "とんかつまい泉 青山本店",
+   "lat": 35.668,
+   "lon": 139.712,
+   "station": "오모테산도역",
+   "line": "A2 출구 도보 약 4분",
+   "tags": [
+    "맛집"
+   ],
+   "info": "돈카츠. 주소 4-8-5 Jingumae. 주말 대기가 길다.",
+   "nearby": [
+    {
+     "n": "오모테산도 힐스",
+     "d": "도보 약 5분"
+    }
+   ]
+  },
+  {
+   "name": "후운지 (쓰케멘)",
+   "ja": "風雲児",
+   "q": "風雲児 新宿",
+   "lat": 35.6852,
+   "lon": 139.6975,
+   "station": "신주쿠역 / 신센신주쿠역",
+   "line": "남쪽 출구 쪽 도보 약 8분",
+   "tags": [
+    "맛집"
+   ],
+   "info": "닭 육수 쓰케멘. 주소 2-14-3 Yoyogi, Shibuya-ku. 일요일·공휴일 휴무(12월 27일 일요일은 쉰다).",
+   "nearby": [
+    {
+     "n": "도쿄도청 전망대",
+     "d": "도보 약 15분"
+    }
+   ]
+  },
+  {
+   "name": "쓰지한 니혼바시 본점",
+   "ja": "日本橋海鮮丼 つじ半 本店",
+   "q": "日本橋海鮮丼 つじ半 本店",
+   "lat": 35.682,
+   "lon": 139.774,
+   "station": "니혼바시역",
+   "line": "B3 출구 도보 약 2분",
+   "tags": [
+    "맛집"
+   ],
+   "info": "해산물 덮밥(가이센동). 주소 3-1-15 Nihonbashi 1층. 줄이 길다. 고레도 무로마치에 2호점도 있다.",
+   "nearby": [
+    {
+     "n": "도쿄역",
+     "d": "도보 약 8분"
+    }
+   ]
+  },
+  {
+   "name": "로쿠린샤 (도쿄역 라멘 스트리트)",
+   "ja": "六厘舎 東京ラーメンストリート",
+   "q": "六厘舎 東京駅",
+   "lat": 35.68,
+   "lon": 139.769,
+   "station": "도쿄역",
+   "line": "야에스 지하 1층, 개찰구 밖",
+   "tags": [
+    "맛집"
+   ],
+   "info": "진한 쓰케멘. 자판기로 주문. 아침에도 연다(시간은 가기 전 확인).",
+   "nearby": [
+    {
+     "n": "도쿄 캐릭터 스트리트",
+     "d": "같은 지하"
+    }
+   ]
+  },
+  {
+   "name": "스시잔마이 쓰키지 본점",
+   "ja": "すしざんまい 本店",
+   "q": "すしざんまい 本店",
+   "lat": 35.666,
+   "lon": 139.7705,
+   "station": "쓰키지역",
+   "line": "도보 약 3분",
+   "tags": [
+    "맛집"
+   ],
+   "info": "초밥. 주소 4-11-9 Tsukiji. 예약 불가.",
+   "nearby": [
+    {
+     "n": "쓰키지 장외시장",
+     "d": "바로 옆"
+    }
+   ]
+  },
+  {
+   "name": "다이코쿠야 덴푸라 (아사쿠사)",
+   "ja": "大黒家天麩羅 本店",
+   "q": "大黒家天麩羅",
+   "lat": 35.7117,
+   "lon": 139.7953,
+   "station": "아사쿠사역",
+   "line": "도보 약 5분",
+   "tags": [
+    "맛집"
+   ],
+   "info": "새우튀김 덮밥(덴동), 1887년 창업. 주소 1-38-10 Asakusa.",
+   "nearby": [
+    {
+     "n": "센소지",
+     "d": "도보 약 5분"
+    }
+   ]
   }
  ]
 }
 </script>
-<script id="trip-locked" type="application/json">{"v":1,"salt":"KZkpYdHKOU59xROg1AK3/g==","iv":"2NDsTom6JgBnJHdm","ct":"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"}</script>
+<script id="trip-locked" type="application/json">{"v":1,"salt":"kvJ0JiZSzXaFTwuFJyZNjw==","iv":"CPdl+E13JhGMIZeY","ct":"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"}</script>
 <script>
-/* ================= data ==================== */
-const TRIP_DATA = (() => {
-  try { return JSON.parse(document.getElementById("trip-data").textContent); }
-  catch(e){ return { hotel:{}, airport:{}, places:[] }; }
-})();
-const PLACES = TRIP_DATA.places || [];
-const AIRPORT = TRIP_DATA.airport || {};
-let HOTEL_DEFAULT = {};
-let APP_DEFAULTS = {};
-
-const DAY_COLORS = ["#f97316","#2563eb","#7c3aed","#0d9488","#db2777","#0891b2","#b45309","#65a30d"];
-const LS_KEY = "tokyo-trip-planner-v3"; // 12-01: 여행 날짜 기본값을 넣으며 v2(시험 자료)를 버림
-const WX_KEY = "tokyo-trip-weather-v1";
-const WX_TTL_MS = 3 * 60 * 60 * 1000;
-
-/* ================= state ==================== */
-function defaultHotel(){
-  const h = HOTEL_DEFAULT || {};
-  return {
-    name: h.name || "",
-    addrEn: h.address || "",
-    addrJa: h.address_ja || "",
-    tel: h.tel || "",
-    station: h.station || "",
-    checkin: "", checkout: "",
-    lat: (h.lat != null ? String(h.lat) : ""),
-    lon: (h.lon != null ? String(h.lon) : ""),
-  };
-}
-const DEFAULT_STATE = () => {
-  const d = APP_DEFAULTS || {};
-  const arrDate = d.arrDate || "";
-  const depDate = d.depDate || "";
-  return {
-    arrDate: arrDate, arrTime: d.arrTime || "", arrFlight: d.arrFlight || "", arrTerminal: d.arrTerminal || "T1",
-    depDate: depDate, depTime: d.depTime || "", depFlight: d.depFlight || "", depTerminal: d.depTerminal || "T1",
-    airportTravelMin: (d.airportTravelMin != null ? String(d.airportTravelMin) : "100"),
-    party: (typeof d.party === "number" ? d.party : 3),
-    hotel: Object.assign(defaultHotel(), { checkin: arrDate, checkout: depDate }),
-    days: Array.isArray(d.days) ? d.days : [],
-    storage: Array.isArray(d.storage) ? d.storage : [],
-  };
-};
-
-let state = null;
-let undoStack = [];
-let viewMode = true;
-let activeDay = 0;
-let fitPending = false;
-
-function normalizeStr(s){ return String(s||"").toLowerCase().replace(/[\s\.,·\-\(\)／/·]/g,""); }
-function findPlace(name){
-  const target = normalizeStr(name);
-  if(!target) return null;
-  for (const p of PLACES){
-    if (normalizeStr(p.name) === target) return p;
-    if (normalizeStr(p.ja) === target) return p;
-  }
-  for (const p of PLACES){
-    const n = normalizeStr(p.name), j = normalizeStr(p.ja);
-    if ((n && (n.includes(target) || target.includes(n))) || (j && (j.includes(target) || target.includes(j)))) return p;
-  }
-  return null;
-}
-function validateState(s){
-  if (!s || typeof s !== "object") return false;
-  if (!Array.isArray(s.days)) return false;
-  for (const d of s.days){
-    if (!d || typeof d !== "object" || !Array.isArray(d.places)) return false;
-    for (const p of d.places){
-      if (!p || typeof p !== "object") return false;
-    }
-  }
-  if (!s.hotel || typeof s.hotel !== "object") return false;
-  if (!Array.isArray(s.storage || [])) return false;
-  return true;
-}
-function copyState(s){ return JSON.parse(JSON.stringify(s)); }
-function removeSameNameFromStorage(name){
-  const target = normalizeStr(name);
-  if (!target) return;
-  state.storage = (state.storage || []).filter(s => normalizeStr(s.name) !== target);
-}
-
+/* ============ lock layer (2026-12-01 재생성) ============
+   잠금 화면·키 저장·boot·기기 잠그기·#e= 암호화 공유 링크를 제공한다.
+   make_template.py 가 index.html 에서 평문 숙소·기본값을 제거한 뒤
+   이 파일을 <script> 로 끼워 넣는다. index.html 은 그대로 두고 이 파일만 고친다.
+*/
 /* ============ crypto / lock ============ */
 const MEM_KEY_LS = "tokyo-trip-key";
 let currentKey = null;
@@ -1458,7 +1977,140 @@ function decodeBase64Url(b64url){
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   return new TextDecoder().decode(bytes);
 }
+</script>
+<script>
+/* ================= data ==================== */
+const TRIP_DATA = (() => {
+  try { return JSON.parse(document.getElementById("trip-data").textContent); }
+  catch(e){ return { hotel:{}, airport:{}, places:[] }; }
+})();
+const PLACES = TRIP_DATA.places || [];
+const AIRPORT = TRIP_DATA.airport || {};
+let HOTEL_DEFAULT = {};
+let APP_DEFAULTS = {};
 
+const DAY_COLORS = ["#f97316","#2563eb","#7c3aed","#0d9488","#db2777","#0891b2","#b45309","#65a30d"];
+const LS_KEY = "tokyo-trip-planner-v3"; // 12-01: 여행 날짜 기본값을 넣으며 v2(시험 자료)를 버림
+const WX_KEY = "tokyo-trip-weather-v1";
+const WX_TTL_MS = 3 * 60 * 60 * 1000;
+
+/* ================= state ==================== */
+function defaultHotel(){
+  const h = HOTEL_DEFAULT || {};
+  return {
+    name: h.name || "",
+    addrEn: h.address || "",
+    addrJa: h.address_ja || "",
+    tel: h.tel || "",
+    station: h.station || "",
+    checkin: "", checkout: "",
+    lat: (h.lat != null ? String(h.lat) : ""),
+    lon: (h.lon != null ? String(h.lon) : ""),
+  };
+}
+const DEFAULT_STATE = () => {
+  const d = APP_DEFAULTS || {};
+  const arrDate = d.arrDate || "";
+  const depDate = d.depDate || "";
+  return {
+    arrDate: arrDate, arrTime: d.arrTime || "", arrFlight: d.arrFlight || "", arrTerminal: d.arrTerminal || "T1",
+    depDate: depDate, depTime: d.depTime || "", depFlight: d.depFlight || "", depTerminal: d.depTerminal || "T1",
+    airportTravelMin: (d.airportTravelMin != null ? String(d.airportTravelMin) : "100"),
+    party: (typeof d.party === "number" ? d.party : 3),
+    hotel: Object.assign(defaultHotel(), { checkin: arrDate, checkout: depDate }),
+    days: Array.isArray(d.days) ? d.days : [],
+    storage: Array.isArray(d.storage) ? d.storage : [],
+  };
+};
+
+let state = null;
+let undoStack = [];
+let viewMode = true;
+let activeDay = 0;
+let fitPending = false;
+/* 9차: 시간표 보기 */
+let dayViewTab = "timeline"; // "timeline"(시간표, 기본) | "list"(목록)
+let tlSel = null;             // 선택된 방문지 칸의 pi
+let tlAdd = null;             // {time:"HH:MM"} 추가 창 표시 (null=닫힘)
+let pendingPaste = null;      // 10차: 붙여 넣기 해석 결과 (목록 보기·시간표 추가 창 공유)
+let sharePayload = null;      // 10차: 공유 대상 창의 해석 결과 {name, memo, gmap, lat, lon}
+let shareDay = 0;             // 10차: 공유 대상 창의 선택된 날짜
+
+function normalizeStr(s){ return String(s||"").toLowerCase().replace(/[\s\.,·\-\(\)／/·]/g,""); }
+/* 10차: 붙여 넣기(Google 지도) 해석 */
+function parseGooglePaste(raw){
+  const text = String(raw || "");
+  const mLink = text.match(/https?:\/\/(?:maps\.app\.goo\.gl|goo\.gl\/maps|(?:www\.)?google\.com\/maps|maps\.google\.com\/maps)\/[^\s"'<>]+/i);
+  if (!mLink) return null;
+  const gmap = mLink[0].replace(/[.,;:)，。]+$/, "");
+  const without = text.replace(mLink[0], "");
+  const lines = without.split(/\r?\n/).map(s => s.trim()).filter(s => s);
+  let name = lines.length ? lines[0] : "";
+  name = name.replace(/^["'‘’“”“”《》「」]+|["'‘’“”《》「」]+$/g, "").trim();
+  if (!name){
+    const pm = gmap.match(/\/place\/([^/?#]+)/i);
+    if (pm){ try { name = decodeURIComponent(pm[1]).replace(/\+/g, " ").trim(); } catch(e){ name = pm[1].replace(/\+/g, " ").trim(); } }
+  }
+  if (!name) name = "Google 지도 장소";
+  const memo = lines.length >= 2 ? lines.slice(1).join(" ").trim() : "";
+  let lat = null, lon = null;
+  const m3d = gmap.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/);
+  if (m3d){ lat = parseFloat(m3d[1]); lon = parseFloat(m3d[2]); }
+  if (lat == null){
+    const mAt = gmap.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);
+    if (mAt){ lat = parseFloat(mAt[1]); lon = parseFloat(mAt[2]); }
+  }
+  if (isNaN(lat) || isNaN(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180){ lat = null; lon = null; }
+  return { name, memo, gmap, lat, lon };
+}
+/* 10차: gmap 플레이스 합성 (좌표가 있는 경우 지도 핀·근처 추천에 사용) */
+function pseudoFound(p, name){
+  if (!p) return null;
+  const lat = parseFloat(p.lat), lon = parseFloat(p.lon);
+  if (isNaN(lat) || isNaN(lon)) return null;
+  return { name: String(name || p.name || "").trim() || "Google 지도 장소", ja: "", station: "", line: "", info: "", tags: [], nearby: [], lat, lon, q: null, gmap: p.gmap || null, memo: p.note || "" };
+}
+function lookupPlace(p, name){
+  const n = String(name || (p && p.name) || "").trim();
+  if (!n) return null;
+  const found = findPlace(n);
+  if (found) return found;
+  return pseudoFound(p, n);
+}
+function findPlace(name){
+  const target = normalizeStr(name);
+  if(!target) return null;
+  for (const p of PLACES){
+    if (normalizeStr(p.name) === target) return p;
+    if (normalizeStr(p.ja) === target) return p;
+  }
+  for (const p of PLACES){
+    const n = normalizeStr(p.name), j = normalizeStr(p.ja);
+    if ((n && (n.includes(target) || target.includes(n))) || (j && (j.includes(target) || target.includes(j)))) return p;
+  }
+  return null;
+}
+function validateState(s){
+  if (!s || typeof s !== "object") return false;
+  if (!Array.isArray(s.days)) return false;
+  for (const d of s.days){
+    if (!d || typeof d !== "object" || !Array.isArray(d.places)) return false;
+    for (const p of d.places){
+      if (!p || typeof p !== "object") return false;
+    }
+  }
+  if (!s.hotel || typeof s.hotel !== "object") return false;
+  if (!Array.isArray(s.storage || [])) return false;
+  return true;
+}
+function copyState(s){ return JSON.parse(JSON.stringify(s)); }
+function removeSameNameFromStorage(name){
+  const target = normalizeStr(name);
+  if (!target) return;
+  state.storage = (state.storage || []).filter(s => normalizeStr(s.name) !== target);
+}
+
+/* persistence / share 는 lock-layer.js 가 제공한다 */
 function pushUndo(snapshot){
   undoStack.push(snapshot ? snapshot : copyState(state));
   if (undoStack.length > 10) undoStack.shift();
@@ -1517,12 +2169,15 @@ function airportCoords(termKey){
   return { lat: a.lat, lon: a.lon, label: a.label, q: a.q };
 }
 function destQueryFor(found, fallbackName){
-  if (found){ return found.q || found.ja || fallbackName; }
+  if (found){
+    if (found.gmap) return [found.name, found.memo].filter(s => String(s || "").trim()).join(" ").trim() || fallbackName;
+    return found.q || found.ja || fallbackName;
+  }
   return fallbackName ? `${fallbackName} Tokyo` : "Tokyo";
 }
 function directionsUrl(origin, dest){
-  const o = origin ? (origin.q || origin.ja || (origin.name ? `${origin.name} Tokyo` : "Tokyo")) : null;
-  const d = dest ? (dest.q || dest.ja || (dest.name ? `${dest.name} Tokyo` : "Tokyo")) : "Tokyo";
+  const o = origin ? destQueryFor(origin, origin.name) : null;
+  const d = dest ? destQueryFor(dest, dest.name) : "Tokyo";
   const params = new URLSearchParams();
   params.set("api", "1");
   params.set("destination", d);
@@ -1578,13 +2233,13 @@ function getMapPlaceList(){
     d.places.forEach((p, pi) => {
       const name = String(p.name||"").trim();
       if(!name) return;
-      items.push({ dayIndex: di, order: pi, name, found: findPlace(name), storage: false, date: d.date });
+      items.push({ dayIndex: di, order: pi, name, found: lookupPlace(p, name), storage: false, date: d.date });
     });
   });
   (state.storage || []).forEach((s, si) => {
     const name = String(s.name||"").trim();
     if(!name) return;
-    items.push({ dayIndex: -1, order: si, name, found: findPlace(name), storage: true, date: "" });
+    items.push({ dayIndex: -1, order: si, name, found: lookupPlace(s, name), storage: true, date: "" });
   });
   return items;
 }
@@ -1604,8 +2259,8 @@ function addPlaceMarkers(){
           iconSize:[26,26], iconAnchor:[13,13]});
     const m = L.marker([it.found.lat, it.found.lon], {icon}).addTo(map);
     const station = it.found ? it.found.station : "";
-    const q = destQueryFor(it.found, it.name);
-    m.bindPopup(`<b>${it.storage ? "🗓️ 미정" : "Day " + (it.dayIndex + 1)} · ${escapeHtml(it.found ? it.found.name : it.name)}</b>${station ? "<br>가까운 역: " + escapeHtml(station) : ""}<br><a href="${escapeHtml(mapsSearchUrl(it.found, it.name))}" target="_blank" rel="noopener">🔗 Google 지도에서 열기</a>`);
+    const popupHref = (it.found && it.found.gmap) ? it.found.gmap : mapsSearchUrl(it.found, it.name);
+    m.bindPopup(`<b>${it.storage ? "🗓️ 미정" : "Day " + (it.dayIndex + 1)} · ${escapeHtml(it.found ? it.found.name : it.name)}</b>${station ? "<br>가까운 역: " + escapeHtml(station) : ""}<br><a href="${escapeHtml(popupHref)}" target="_blank" rel="noopener">🔗 Google 지도에서 열기</a>`);
     placeMarkers.push(m);
   });
   if(hc){
@@ -1613,7 +2268,7 @@ function addPlaceMarkers(){
       const pts = [[hc.lat, hc.lon]];
       d.places.forEach(p => {
         const name = String(p.name||"").trim(); if(!name) return;
-        const found = findPlace(name); if(!found) return;
+        const found = lookupPlace(p, name); if(!found || found.lat == null) return;
         pts.push([found.lat, found.lon]);
       });
       if (pts.length >= 2){
@@ -1694,7 +2349,7 @@ function renderLegend(){
   });
   if ((state.storage||[]).some(s => String(s.name||"").trim())) items.push(`<span class='chip'><span class='dot' style='background:#9ca3af'></span> 미정 보관함</span>`);
   items.push(`<label class='chip' style='margin:0;font-weight:600;cursor:pointer'><input type='checkbox' id='candPinToggle' ${showCandPins ? "checked" : ""}> 추천 장소 핀</label>`);
-  if (showCandPins) items.push(Object.entries(TAG_PIN).map(([t,[s,c]]) => `<span class='chip'><span style='color:${c};font-weight:800'>${s}</span> ${t}</span>`).join(" "));
+  if (showCandPins) items.push(CAND_TAGS.slice(1).map(t => { const pr = TAG_PIN[t] || ["•","#64748b"]; const [s,c] = pr; return `<span class='chip'><span style='color:${c};font-weight:800'>${s}</span> ${escapeHtml(t)}</span>`; }).join(" "));
   el.innerHTML = items.join(" ");
 }
 function fitBoundsToTrip(){
@@ -1884,7 +2539,7 @@ function getTodayItems(){
       const [hh, mm] = p.time.split(":").map(Number);
       if (!isNaN(hh) && !isNaN(mm)) timeOk = (hh * 60 + mm) >= nowMin;
     }
-    items.push({ name, found: findPlace(name), time: p.time, timeOk });
+    items.push({ name, found: lookupPlace(p, name), time: p.time, timeOk });
   }
   const upcoming = items.filter(i => i.timeOk);
   return upcoming.length ? upcoming : items;
@@ -1997,7 +2652,7 @@ function kmBetween(a, b){
 }
 function nearbySuggestions(di, n = 5, maxKm = 4){
   const d = state.days[di]; if (!d) return [];
-  const anchors = d.places.map(p => findPlace(p.name)).filter(Boolean);
+  const anchors = d.places.map(p => lookupPlace(p, p.name)).filter(Boolean);
   if (!anchors.length) return [];
   const used = new Set(getMapPlaceList().filter(it => it.found && !it.storage).map(it => it.found.name));
   const out = [];
@@ -2024,13 +2679,70 @@ function nearbyBlock(di){
   }).join("");
   return `<div class="v-attractions"><h3>📍 이 날 동선 근처 추천 <span class="hint" style="font-weight:400">(직선거리 기준)</span></h3>${rows}</div>`;
 }
+/* 8차 갱신: 방문지 카드 바로 아래의 "근처 맛집" 목록 (직선거리 2.5km 안, 가까운 순 3곳) */
+function nearbyFoodList(di, visitPi, foundVisit){
+  if (!foundVisit) return "";
+  if (Array.isArray(foundVisit.tags) && foundVisit.tags.includes("맛집")) return "";
+  const d = state.days[di];
+  if (!d) return "";
+  const visitName = String(d.places[visitPi] && d.places[visitPi].name || "").trim();
+  const usedNames = new Set();
+  state.days.forEach(day => (day.places || []).forEach(p => { const n = String(p.name||"").trim(); if (n) usedNames.add(n); }));
+  const rows = [];
+  PLACES.forEach((p, k) => {
+    if (!Array.isArray(p.tags) || !p.tags.includes("맛집")) return;
+    if (p.lat == null || p.lon == null) return;
+    if (usedNames.has(p.name)) return;
+    if (p.name === visitName) return;
+    const km = kmBetween(foundVisit, p);
+    if (km > 2.5) return;
+    rows.push({ p, k, km });
+  });
+  rows.sort((a, b) => a.km - b.km);
+  const top = rows.slice(0, 3);
+  const rowHtml = top.map(x => {
+    const dist = x.km < 0.1 ? "바로 옆" : `약 ${x.km.toFixed(1)}km`;
+    const walk = Math.max(1, Math.round(x.km * 1000 / 70));
+    const info = x.p.info ? `<div class="nf-info">${escapeHtml(x.p.info)}</div>` : "";
+    return `<div class="nf-row">
+      <div class="nf-main">
+        <div class="nf-head-line"><span class="nf-name">${escapeHtml(x.p.name)}</span><span class="nf-dist">${dist} · 걸어서 약 ${walk}분</span></div>
+        ${info}
+      </div>
+      <button class="btn xs" type="button" data-nf-add="${di}:${visitPi}:${x.k}">＋ 이 다음에 넣기</button>
+    </div>`;
+  }).join("");
+  return `<div class="near-food no-print">
+    <div class="nf-title">🍜 근처 맛집 <span class="hint">· ${escapeHtml(foundVisit.name || visitName)} 기준 가까운 순 3곳 (2.5km 안)</span></div>
+    ${rowHtml || `<div class="nf-empty">2.5km 안에 식당이 없습니다.</div>`}
+    <div class="nf-links">
+      <a class="v-dir small" href="${escapeHtml(foodMapUrl(foundVisit, visitName))}" target="_blank" rel="noopener">🍜 근처 맛집 (Google 지도)</a>
+      <a class="v-dir small" href="${escapeHtml(foodNaverUrl(foundVisit, visitName))}" target="_blank" rel="noopener">📝 한국인 후기 (네이버)</a>
+    </div>
+  </div>`;
+}
+/* 8차 갱신: 두 방문지 사이의 얇은 길찾기 줄 */
+function vNextLine(di, idx, places){
+  if (idx >= places.length - 1) return "";
+  const cur = places[idx], nxt = places[idx + 1];
+  const curFound = lookupPlace(cur.p, cur.name), nxtFound = lookupPlace(nxt.p, nxt.name);
+  const curQ = destQueryFor(curFound, cur.name);
+  const nxtQ = destQueryFor(nxtFound, nxt.name);
+  const url = directionsUrl({ name: cur.name, q: curQ, ja: curFound ? curFound.ja : undefined }, { name: nxt.name, q: nxtQ, ja: nxtFound ? nxtFound.ja : undefined });
+  let dist = "";
+  if (curFound && nxtFound && curFound.lat != null && nxtFound.lat != null){
+    const km = kmBetween(curFound, nxtFound);
+    dist = `약 ${km.toFixed(1)}km`;
+  }
+  return `<div class="vnext no-print"><span class="vnext-arrow">↓</span><span>다음: <b>${escapeHtml(nxtFound ? nxtFound.name : nxt.name)}</b>${dist ? ` (${dist})` : ""}</span><a href="${escapeHtml(url)}" target="_blank" rel="noopener">🗺️ 길찾기</a></div>`;
+}
 function renderTimeline(){
   const el = document.getElementById("timeline");
   if (!el) return;
   el.innerHTML = state.days.map((d, i) => {
     const dateLabel = d.date ? fmtDate(d.date) : "미정";
     const places = d.places.map((p, j) => {
-      const found = findPlace(p.name);
+      const found = lookupPlace(p, p.name);
       return `<div class="place-row">
         <input type="time" class="time" data-day="${i}" data-place="${j}" data-key="time" value="${escapeHtml(p.time)}">
         <input type="text" class="nm" data-day="${i}" data-place="${j}" data-key="name" value="${escapeHtml(p.name)}" list="placeList" placeholder="방문지 이름 (목록에서 선택)" autocomplete="off">
@@ -2086,7 +2798,7 @@ function renderStorage(){
     return;
   }
   el.innerHTML = list.map((s, i) => {
-    const found = findPlace(s.name);
+    const found = lookupPlace(s, s.name);
     const name = String(s.name||"").trim();
     return `<div class="place-row" style="grid-template-columns:1fr auto">
       <div>
@@ -2147,6 +2859,232 @@ function renderDayTabs(){
     </button>`;
   }).join("");
 }
+/* ================= 9차: 시간표 보기 ==================== */
+const TL_START = 7 * 60, TL_END = 23 * 60, TL_SLOT = 30, TL_PX = 1; // 30분 = 30px (1px/분)
+function parseTimeMin(t){
+  const m = /^\s*(\d{1,2}):(\d{2})/.exec(String(t || ""));
+  if (!m) return null;
+  const v = Number(m[1]) * 60 + Number(m[2]);
+  return (v >= 0 && v < 24 * 60) ? v : null;
+}
+function minToTime(min){
+  min = Math.round(min / 30) * 30;
+  min = ((min % 1440) + 1440) % 1440;
+  return `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
+}
+function isFoodPlace(name){
+  const f = findPlace(name);
+  return !!(f && Array.isArray(f.tags) && f.tags.includes("맛집"));
+}
+function placeDur(p){
+  const n = Number(p && p.dur);
+  if (n >= 15 && n <= 720) return n;
+  return isFoodPlace(p ? p.name : "") ? 60 : 90;
+}
+function travelEstMin(km){
+  if (km <= 1.5) return Math.max(1, Math.round(km * 1000 / 70));
+  return Math.round(15 + km * 3);
+}
+function tlAnchorPlace(di, timeMin, timed){
+  /* 그 시각 바로 앞 방문지(시작 시각 <= 그 시각인 것 중 가장 늦은 것). 없으면 null(숙소 기준) */
+  let best = null;
+  for (const x of timed){
+    if (x.m <= timeMin && (!best || x.m > best.m)) best = x;
+  }
+  return best;
+}
+function tlSuggestions(anchorCoords, di, usedNames, n, mealFirst){
+  if (!anchorCoords || anchorCoords.lat == null) return { meal: [], rec: [] };
+  const meal = [], rec = [];
+  PLACES.forEach((p, k) => {
+    if (p.lat == null || p.lon == null) return;
+    if (usedNames && usedNames.has(p.name)) return;
+    const isMeal = Array.isArray(p.tags) && p.tags.includes("맛집");
+    const km = kmBetween(anchorCoords, p);
+    if (isMeal){
+      if (km <= 2.5) meal.push({ p, k, km });
+    } else {
+      if (km <= 4) rec.push({ p, k, km });
+    }
+  });
+  meal.sort((a, b) => a.km - b.km); rec.sort((a, b) => a.km - b.km);
+  return { meal: meal.slice(0, 3), rec: rec.slice(0, 3) };
+}
+function tlIsMealTime(min){
+  return (min >= 11 * 60 && min < 14 * 60) || (min >= 17 * 60 && min <= 20 * 60 + 30);
+}
+function renderTimelineBlock(i, d){
+  const h = state.hotel;
+  const hc = hotelCoords();
+  const color = dayColor(i);
+  if (pendingPaste && pendingPaste.ctx === "tl" && !tlAdd) pendingPaste = null;
+  const items = d.places.map((p, pi) => ({ p, pi, m: parseTimeMin(p.time) })).filter(x => String(x.p.name || "").trim());
+  const timed = items.filter(x => x.m != null).sort((a, b) => a.m - b.m);
+  const untimed = items.filter(x => x.m == null);
+  const gridMin = TL_END - TL_START;
+  const height = gridMin * TL_PX;
+  const isFirstDay = i === 0;
+  const isLastDay = !!state.depDate && d.date === state.depDate;
+
+  // 고정 회색 칸
+  const fixed = [];
+  if (isFirstDay && parseTimeMin(state.arrTime) != null){
+    const a = parseTimeMin(state.arrTime);
+    const travel = moveMin();
+    fixed.push({ start: a, dur: 75, label: "입국·수하물 75분", sub: "도착 " + state.arrTime });
+    fixed.push({ start: a + 75, dur: travel, label: "공항→숙소 이동", sub: "약 " + travel + "분" });
+  }
+  if (isLastDay && parseTimeMin(state.depTime) != null){
+    const dep = parseTimeMin(state.depTime);
+    const travel = moveMin();
+    const arrive = dep - 150;
+    const recDep = arrive - travel;
+    fixed.push({ start: recDep, dur: travel, label: "숙소→공항 이동", sub: "약 " + travel + "분" });
+    fixed.push({ start: arrive, dur: 150, label: "수속·탑승", sub: "국제선 출발 2시간 30분 전" });
+  }
+
+  // 격자
+  let lines = "";
+  for (let t = TL_START; t <= TL_END; t += TL_SLOT){
+    const top = (t - TL_START) * TL_PX;
+    const hour = t % 60 === 0;
+    lines += `<div class="tl-line${hour ? " h" : ""}" style="top:${top}px"></div>`;
+    if (hour) lines += `<div class="tl-hlabel" style="top:${top}px">${minToTime(t)}</div>`;
+  }
+
+  // 고정 칸
+  let fixedHtml = "";
+  for (const f of fixed){
+    const top = (f.start - TL_START) * TL_PX;
+    const hgt = f.dur * TL_PX;
+    if (hgt <= 0) continue;
+    fixedHtml += `<div class="tl-fixed" style="top:${top}px;height:${hgt}px"><div class="tl-fixed-label">${escapeHtml(f.label)}</div><div class="tl-fixed-sub">${escapeHtml(f.sub)}</div></div>`;
+  }
+
+  // 이동 표시 + 겹침
+  let travelHtml = "";
+  let overlapSet = new Set(); // pi 겹침
+  for (let k = 0; k < timed.length - 1; k++){
+    const cur = timed[k], nxt = timed[k + 1];
+    const curDur = placeDur(cur.p);
+    const end = cur.m + curDur;
+    const gap = nxt.m - end;
+    const curFound = lookupPlace(cur.p, cur.p.name), nxtFound = lookupPlace(nxt.p, nxt.p.name);
+    if (gap > 0){
+      const km = (curFound && nxtFound && curFound.lat != null && nxtFound.lat != null) ? kmBetween(curFound, nxtFound) : null;
+      const est = km != null ? travelEstMin(km) : null;
+      const top = (end - TL_START) * TL_PX;
+      const hgt = gap * TL_PX;
+      let txt;
+      if (est != null) txt = `이동 약 ${est}분 (직선 거리 기준 어림)${km != null ? ` · ${km.toFixed(1)}km` : ""}`;
+      else txt = `이동 약 — (거리 정보 없음)`;
+      travelHtml += `<div class="tl-travel" style="top:${top}px;height:${hgt}px"><span>${escapeHtml(txt)}</span></div>`;
+    } else if (gap <= 0){
+      overlapSet.add(nxt.pi);
+      const top = (nxt.m - TL_START) * TL_PX;
+      travelHtml += `<div class="tl-travel" style="top:${top}px;height:20px"></div>`;
+    }
+  }
+
+  // 방문지 칸
+  let slotsHtml = "";
+  for (const x of timed){
+    const dur = placeDur(x.p);
+    const top = (x.m - TL_START) * TL_PX;
+    const hgt = Math.max(dur * TL_PX, 28);
+    const found = lookupPlace(x.p, x.p.name);
+    const nm = String(x.p.name || "").trim();
+    const station = found ? (found.station || "") : "";
+    const end = x.m + dur;
+    const overlap = overlapSet.has(x.pi);
+    const sel = tlSel === x.pi;
+    const q = destQueryFor(found, nm);
+    const url = directionsUrl(null, { name: nm, q, ja: found ? found.ja : undefined });
+    slotsHtml += `<div class="tl-slot${sel ? " sel" : ""}${overlap ? " overlap" : ""}" role="button" tabindex="0" data-tl-slot="${x.pi}" style="top:${top}px;height:${hgt}px;border-left-color:${color}">
+      <div class="tl-slot-name">${escapeHtml(found ? found.name : nm)}</div>
+      <div class="tl-slot-meta">${escapeHtml(minToTime(x.m))}~${escapeHtml(minToTime(end))}${station ? " · " + escapeHtml(station) : ""}</div>
+      <a class="tl-slot-dir" href="${escapeHtml(url)}" target="_blank" rel="noopener" data-tl-dir="${x.pi}">길찾기</a>
+      ${overlap ? `<span class="tl-overlap-tag">⚠ 시간이 겹칩니다</span>` : ""}
+    </div>`;
+  }
+
+  const trackHtml = `<div class="tl-track" id="tlTrack" style="height:${height}px">${lines}${fixedHtml}${travelHtml}${slotsHtml}</div>`;
+
+  // 시간 미정 목록
+  let untimedHtml = "";
+  if (untimed.length){
+    untimedHtml = `<div class="tl-untimed"><div class="tl-untimed-title">시간 미정</div>`;
+    for (const x of untimed){
+      const nm = String(x.p.name || "").trim();
+      const found = lookupPlace(x.p, nm);
+      untimedHtml += `<div class="tl-untimed-row${tlSel === x.pi ? " sel" : ""}" data-tl-untimed="${x.pi}" role="button" tabindex="0"><span class="tl-tag">시간 미정</span><strong style="font-size:14px">${escapeHtml(found ? found.name : nm)}</strong>${found ? `<span class="hint">가까운 역: ${escapeHtml(found.station || "")}</span>` : ""}</div>`;
+    }
+    untimedHtml += `</div>`;
+  }
+
+  // 선택된 칸 편집 줄
+  let editorHtml = "";
+  const selItem = tlSel != null ? items.find(x => x.pi === tlSel) : null;
+  if (selItem){
+    const p = selItem.p, pi = selItem.pi;
+    const dur = placeDur(p);
+    const siblings = state.days.map((dd, d2) => d2 !== i ? `<option value="${d2}">Day ${d2+1}${dd.date ? " (" + Number(dd.date.slice(8)) + "일)" : ""}</option>` : "").join("");
+    editorHtml = `<div class="tl-editor no-print">
+      <div class="tl-editor-name">${escapeHtml(String(p.name || "").trim())}</div>
+      <label>시작 시각 <input type="time" data-tl-time="${pi}" value="${escapeHtml(p.time || "")}"></label>
+      <span class="tl-dur"><span style="font-size:12px;color:#cbd5e1;margin-right:2px">머무는 시간</span>${[30,60,90,120,180].map(n => `<button type="button" data-tl-dur="${n}" data-pi="${pi}" class="${dur === n ? "on" : ""}">${n}분</button>`).join("")}</span>
+      <select data-tl-move="${pi}" title="다른 날로"><option value="">다른 날로…</option>${siblings}<option value="__storage__">보관함으로</option></select>
+      <button class="tl-btn danger" type="button" data-tl-del="${pi}">삭제</button>
+      <button class="tl-btn" type="button" data-tl-close="1">닫기</button>
+    </div>`;
+  }
+
+  // 추가 창
+  let addHtml = "";
+  if (tlAdd && tlAdd.time){
+    const ppTl = pendingPaste && pendingPaste.ctx === "tl" ? pendingPaste : null;
+    const addMin = parseTimeMin(tlAdd.time);
+    const usedNames = new Set();
+    for (const day of state.days){
+      for (const p of (day.places || [])){
+        const f = lookupPlace(p, p.name);
+        usedNames.add(f ? f.name : String(p.name || "").trim());
+      }
+    }
+    const anchor = tlAnchorPlace(i, addMin, timed);
+    let anchorCoords = null;
+    const anchorName = anchor ? String(anchor.p.name || "").trim() : "";
+    if (anchor){
+      const f = lookupPlace(anchor.p, anchorName);
+      if (f && f.lat != null) anchorCoords = f;
+    }
+    if (!anchorCoords && hc) anchorCoords = hc;
+    else if (!anchorCoords){
+      const hh = hotelCoords(); if (hh) anchorCoords = hh;
+    }
+    if (!anchorCoords){
+      const f0 = anchor ? lookupPlace(anchor.p, String(anchor.p.name || "").trim()) : null;
+      if (f0 && f0.lat != null) anchorCoords = f0;
+    }
+    const sug = anchorCoords ? tlSuggestions(anchorCoords, i, usedNames, 3, true) : { meal: [], rec: [] };
+    const meal = sug.meal, rec = sug.rec;
+    const isMeal = tlIsMealTime(addMin);
+    const sections = [];
+    const anchorLabel = anchor ? `"${escapeHtml(anchorName)}" 기준` : (anchorCoords === hc ? "숙소 기준" : "숙소 기준");
+    const sugHtml = (list, title) => list.length ? `<div class="tl-add-sec"><div class="tl-add-sec-title">${title}</div>${list.map(x => `<button class="tl-sug" type="button" data-tl-add-suggest="${x.k}" data-time="${escapeHtml(tlAdd.time)}"><span class="sn">${escapeHtml(x.p.name)}</span><span class="sd">약 ${x.km < 0.1 ? "바로 옆" : x.km.toFixed(1) + "km"}</span></button>`).join("")}</div>` : "";
+    if (isMeal && meal.length) sections.push(sugHtml(meal, "🍜 근처 맛집 (식사 시간대)"));
+    if (rec.length) sections.push(sugHtml(rec, `📍 근처 추천 (${anchorLabel})`));
+    if (!meal.length && !rec.length) sections.push(`<div class="tl-add-sec"><div class="tl-add-sec-title">근처 추천</div><div class="hint">이 시각 주변에서 추천할 곳이 없습니다. 입력칸에 이름을 직접 쓰세요.</div></div>`);
+    addHtml = `<div class="tl-add no-print">
+      <div class="tl-add-head">＋ <b>${escapeHtml(tlAdd.time)}</b>에 추가</div>
+      ${ppTl ? `<div class="paste-confirm" data-paste-confirm><span class="pc-text">${escapeHtml(ppTl.name)}을(를) Day ${i+1} ${escapeHtml(ppTl.time || tlAdd.time)}에 넣을까요?</span><button class="btn xs" type="button" data-paste-ok>넣기</button><button class="btn ghost xs" type="button" data-paste-cancel>취소</button></div>` : `<div class="tl-add-row"><input type="text" list="placeList" data-tl-add-input="${escapeHtml(tlAdd.time)}" placeholder="장소 이름 (목록에서 고르거나 직접 입력)" autocomplete="off"><button type="button" data-tl-add-ok>추가</button></div>`}
+      ${sections.join("")}
+    </div>`;
+  }
+
+  return `<div class="timeline-wrap">${trackHtml}${untimedHtml}${editorHtml}${addHtml}</div>`;
+}
+
 function renderViewDay(){
   const el = document.getElementById("dayViewCard");
   if (!el) return;
@@ -2161,9 +3099,10 @@ function renderViewDay(){
   const h = state.hotel;
   const title = d.date ? `Day ${i+1} · ${fmtDate(d.date)}` : `Day ${i+1} · 날짜 미정`;
   const wx = weatherMiniForDay(d.date);
-  let html = `<div class="day-color-bar" style="background:${dayColor(i)}"></div>
+  let headerHtml = `<div class="day-color-bar" style="background:${dayColor(i)}"></div>
     <h2>${escapeHtml(title)}</h2>
     <div class="dmeta">${wx} ${d.note ? `<span>${escapeHtml(d.note)}</span>` : ""}</div>`;
+  let listHtml = "";
 
   if (i === 0 && state.arrDate){
     const termKey = state.arrTerminal || "T1";
@@ -2173,7 +3112,7 @@ function renderViewDay(){
     const url = directionsUrl(from, to);
     const label = ac ? ac.label : "나리타 공항";
     const arrive = state.arrTime ? addMinutes(state.arrTime, 75 + moveMin()) : "";
-    html += `<div class="vseg">
+    listHtml += `<div class="vseg">
       <div class="vplace" style="flex:1"><div class="name">✈️ 나리타 공항 (${escapeHtml(label)})</div><div class="sub">${escapeHtml(state.arrFlight ? "편명 " + state.arrFlight + " · " : "")}도착 ${escapeHtml(state.arrDate)}${state.arrTime ? " " + escapeHtml(state.arrTime) : ""}</div>${arrive ? `<div class="sub">숙소 도착 예상 약 <b>${arrive}</b> (입국·수하물 75분 + 이동 ${moveMin()}분)</div>` : ""}</div>
       <div class="vgo"><a class="v-dir" href="${escapeHtml(url)}" target="_blank" rel="noopener">🗺️ 공항 → 숙소 길찾기</a></div>
     </div>`;
@@ -2183,43 +3122,42 @@ function renderViewDay(){
   if (!places.length){
     const picks = PLACES.map((pp, k) => ({ pp, k })).filter(x => !getMapPlaceList().some(it => it.found && !it.storage && it.found.name === x.pp.name))
       .sort((x, y) => ((y.pp.tags||[]).includes("꼭 갈 곳") - (x.pp.tags||[]).includes("꼭 갈 곳"))).slice(0, 8);
-    html += `<div class="no-place" style="text-align:left">
+    listHtml += `<div class="no-place" style="text-align:left">
       <div style="font-size:18px;font-weight:800;color:#0f172a;margin-bottom:6px">Day ${i+1}에 갈 곳을 넣어 보세요</div>
       <div style="font-size:14px;margin-bottom:8px">아래 단추를 누르거나, 아래 칸에 이름을 쓰거나, 지도 핀을 누르면 들어갑니다. 하나를 넣으면 그 근처 장소를 추천합니다.</div>
       <div style="display:flex;flex-wrap:wrap;gap:6px">${picks.map(x => `<button class="btn ghost" type="button" data-pin-day="${i}" data-pin-place="${x.k}">＋ ${escapeHtml(x.pp.name.replace(/ \(.*\)$/, ""))}${(x.pp.tags||[]).includes("꼭 갈 곳") ? " ★" : ""}</button>`).join("")}</div>
     </div>`;
   }
   places.forEach(({ p, pi, name }, idx) => {
-    const found = findPlace(name);
+    const found = lookupPlace(p, name);
     const q = destQueryFor(found, name);
     const curUrl = directionsUrl(null, { name, q, ja: found ? found.ja : undefined });
     const hotelUrl = directionsUrl(hotelDest(), { name, q, ja: found ? found.ja : undefined });
     const prev = idx > 0 ? places[idx - 1] : null;
-    const prevFound = prev ? findPlace(prev.name) : null;
+    const prevFound = prev ? lookupPlace(prev.p, prev.name) : null;
     const prevQ = prev ? destQueryFor(prevFound, prev.name) : null;
     const prevUrl = prev ? directionsUrl({ name: prev.name, q: prevQ, ja: prevFound ? prevFound.ja : undefined }, { name, q, ja: found ? found.ja : undefined }) : null;
     const station = found ? found.station : "";
     const line = found ? found.line : "";
     const attractions = found ? (found.nearby || []) : [];
     const info = found ? (found.info || "") : "";
-    html += `<div class="vseg">
+    listHtml += `<div class="vseg">
       ${p.time ? `<div class="time">${escapeHtml(p.time)}</div>` : ""}
       <div class="vplace">
-        <div class="name">${escapeHtml(found ? found.name : name)}${found ? "" : " <span class='status-tag'>위치 정보 없음</span>"}<span class="ja">${found ? escapeHtml(found.ja || "") : ""}</span></div>
+        <div class="name">${escapeHtml(found ? found.name : name)}${p.gmap ? ` <span class="gmap-tag">🗺️ Google 지도</span>${(p.lat == null && p.lon == null) ? ` <span class="gmap-tag no-pin">지도 핀 없음</span>` : ""}` : ""}${found ? "" : " <span class='status-tag'>위치 정보 없음</span>"}<span class="ja">${found ? escapeHtml(found.ja || "") : ""}</span></div>
         ${station ? `<div class="sub">가까운 역: ${escapeHtml(station)}${line ? ` (${escapeHtml(line)})` : ""}</div>` : ""}
         ${info ? `<div class="info-line">${escapeHtml(info)}</div>` : ""}
         ${p.note ? `<div class="sub" style="font-size:14px">메모: ${escapeHtml(p.note)}</div>` : ""}
       </div>
       <div class="vgo">
+        ${p.gmap ? `<a class="v-dir small" href="${escapeHtml(p.gmap)}" target="_blank" rel="noopener">🗺️ Google 지도에서 열기</a>` : ""}
         <a class="v-dir" href="${escapeHtml(curUrl)}" target="_blank" rel="noopener">🗺️ 지금 위치에서 가는 길</a>
-        <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+        ${idx === 0
+          ? `<a class="v-dir" href="${escapeHtml(hotelUrl)}" target="_blank" rel="noopener">🏨 숙소에서</a>`
+          : `<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
           <a class="v-dir small" href="${escapeHtml(hotelUrl)}" target="_blank" rel="noopener">🏨 숙소에서</a>
           ${prev ? `<a class="v-dir small" href="${escapeHtml(prevUrl)}" target="_blank" rel="noopener">← 이전 방문지에서</a>` : ""}
-        </div>
-        <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
-          <a class="v-dir small" href="${escapeHtml(foodMapUrl(found, name))}" target="_blank" rel="noopener">🍜 근처 맛집 (Google 지도)</a>
-          <a class="v-dir small" href="${escapeHtml(foodNaverUrl(found, name))}" target="_blank" rel="noopener">📝 한국인 후기 (네이버)</a>
-        </div>
+        </div>`}
       </div>
       <div class="vctl no-print" style="flex-basis:100%">
         <input type="time" data-v-time="${i}:${pi}" value="${escapeHtml(p.time || "")}" title="시간">
@@ -2229,23 +3167,28 @@ function renderViewDay(){
         <button class="btn danger" type="button" data-v-del="${i}:${pi}">삭제</button>
       </div>
     </div>`;
+    listHtml += nearbyFoodList(i, pi, found);
     if (attractions.length){
-      html += `<div class="v-attractions"><h3>근처 명소</h3>`;
+      listHtml += `<div class="v-attractions"><h3>근처 명소</h3>`;
       attractions.forEach(a => {
-        html += `<div class="v-att"><span class="an">${escapeHtml(a.n)}</span><span class="ad">${escapeHtml(a.d)}</span></div>`;
+        listHtml += `<div class="v-att"><span class="an">${escapeHtml(a.n)}</span><span class="ad">${escapeHtml(a.d)}</span></div>`;
       });
-      html += `</div>`;
+      listHtml += `</div>`;
     }
+    listHtml += vNextLine(i, idx, places);
   });
-  html += `<div class="vadd no-print"><input type="text" list="placeList" data-v-add-input="${i}" placeholder="＋ Day ${i+1}에 장소 추가 (목록에서 고르거나 직접 입력)" autocomplete="off"><button class="btn" type="button" data-v-add="${i}">추가</button></div>`;
-  html += nearbyBlock(i);
+  const ppHere = pendingPaste && pendingPaste.ctx === "v" && pendingPaste.di === i ? pendingPaste : null;
+  listHtml += ppHere
+    ? `<div class="paste-confirm no-print" data-paste-confirm><span class="pc-text">${escapeHtml(ppHere.name)}을(를) Day ${i+1}에 넣을까요?</span><button class="btn xs" type="button" data-paste-ok>넣기</button><button class="btn ghost xs" type="button" data-paste-cancel>취소</button></div>`
+    : `<div class="vadd no-print"><input type="text" list="placeList" data-v-add-input="${i}" placeholder="＋ Day ${i+1}에 장소 추가 (목록에서 고르거나 직접 입력)" autocomplete="off"><button class="btn" type="button" data-v-add="${i}">추가</button></div>`;
+  listHtml += nearbyBlock(i);
 
   if (places.length && hc){
     const last = places[places.length - 1];
-    const lastFound = findPlace(last.name);
+    const lastFound = lookupPlace(last.p, last.name);
     const lastQ = destQueryFor(lastFound, last.name);
     const returnUrl = directionsUrl({ name: last.name, q: lastQ, ja: lastFound ? lastFound.ja : undefined }, hotelDest());
-    html += `<div class="vseg" style="background:#eef2ff;border-color:#c7d2fe">
+    listHtml += `<div class="vseg" style="background:#eef2ff;border-color:#c7d2fe">
       <div class="time" style="color:#4338ca">↩</div>
       <div class="vplace"><div class="name">${escapeHtml(h.name || "숙소")}</div><div class="sub">${escapeHtml(h.station || "")}</div></div>
       <div class="vgo"><a class="v-dir" href="${escapeHtml(returnUrl)}" target="_blank" rel="noopener">🗺️ 숙소로 돌아가는 길</a></div>
@@ -2269,13 +3212,15 @@ function renderViewDay(){
         timeLine += `<div class="big-line">숙소 출발 권장 <b>${addMinutes(arrive, -travelMin)}</b><small>숙소→공항 이동 ${travelMin}분</small></div>`;
       }
     }
-    html += `<div class="vseg" style="background:#fdf2f8;border-color:#fbcfe8">
+    listHtml += `<div class="vseg" style="background:#fdf2f8;border-color:#fbcfe8">
       <div class="vplace" style="flex:1"><div class="name">✈️ 나리타 공항 (${escapeHtml(label)})</div><div class="sub">${state.depTime ? `출발 ${escapeHtml(state.depTime)} · ${escapeHtml(state.depFlight || "")}` : "출발 시각 미입력"}</div><div class="sub" style="margin-top:4px">${timeLine}</div></div>
       <div class="vgo"><a class="v-dir" href="${escapeHtml(url)}" target="_blank" rel="noopener">🗺️ 숙소 → 나리타 공항 길찾기</a></div>
     </div>`;
   }
 
-  el.innerHTML = html;
+  const tabsHtml = `<div class="day-view-tabs no-print"><button type="button" data-tl-tab="list" class="${dayViewTab === "list" ? "on" : ""}">목록</button><button type="button" data-tl-tab="timeline" class="${dayViewTab === "timeline" ? "on" : ""}">시간표</button></div>`;
+  el.setAttribute("data-tview", dayViewTab);
+  el.innerHTML = headerHtml + tabsHtml + renderTimelineBlock(i, d) + `<div class="list-wrap">${listHtml}</div>`;
 }
 function renderView(){
   const h = state.hotel;
@@ -2299,7 +3244,7 @@ function renderViewStorage(){
   section.style.display = "";
   list.innerHTML = items.map(s => {
     const name = String(s.name).trim();
-    const found = findPlace(name);
+    const found = lookupPlace(s, name);
     const ja = found ? (found.ja || "") : "";
     const label = found ? found.name : name;
     const q = destQueryFor(found, name);
@@ -2309,7 +3254,16 @@ function renderViewStorage(){
 }
 
 /* ================= candidate places picker (edit mode) ==================== */
-const CAND_TAGS = ["전체", "꼭 갈 곳", "패션", "쇼핑", "맛집", "전자제품", "전망"];
+/* 8차 갱신: 장소 자료의 태그를 자동으로 읽어 태그 단추 목록을 만든다 (고정 목록 대신) */
+const CAND_TAGS = (function(){
+  const order = new Map();
+  PLACES.forEach((p, i) => (p.tags || []).forEach(t => {
+    if (!order.has(t)) order.set(t, { count: 0, first: i });
+    order.get(t).count++;
+  }));
+  const tags = [...order.entries()].sort((a, b) => b[1].count - a[1].count || a[1].first - b[1].first).map(e => e[0]);
+  return ["전체", ...tags];
+})();
 let candFilter = "전체";
 function renderCandidates(){
   const filtersEl = document.getElementById("candFilters");
@@ -2432,6 +3386,19 @@ function mutate(fn, opts){
 /* 한 화면 편집: 보기 카드 안의 단추 (Claude, 12-01) */
 function vIdx(s){ const [a, b] = String(s).split(":").map(Number); return [a, b]; }
 document.addEventListener("click", e => {
+  const nf = e.target.closest("[data-nf-add]");
+  if (nf){
+    const [di, pi, k] = nf.dataset.nfAdd.split(":").map(Number);
+    const p = PLACES[k];
+    if (!p) return;
+    mutate(() => {
+      removeSameNameFromStorage(p.name);
+      state.days[di].places.splice(pi + 1, 0, { time: "", name: p.name, note: "" });
+    }, { toast: `Day ${di+1}에 "${p.name}" 추가` });
+    const card = document.getElementById("dayViewCard");
+    if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
   const t = e.target.closest("[data-v-up],[data-v-down],[data-v-del],[data-v-add]");
   if (!t) return;
   if (t.dataset.vAdd !== undefined){
@@ -2470,6 +3437,116 @@ document.addEventListener("change", e => {
       if (v === "__storage__") state.storage.push({ name: p.name, note: p.note || "" });
       else state.days[Number(v)].places.push(p);
     }, { toast: v === "__storage__" ? `"${p.name}" 보관함으로` : `"${p.name}" Day ${Number(v)+1}로` });
+  }
+});
+
+/* ================= 9차: 시간표 이벤트 ======================= */
+document.addEventListener("click", e => {
+  const tab = e.target.closest("[data-tl-tab]");
+  if (tab){ dayViewTab = tab.dataset.tlTab; tlSel = null; tlAdd = null; pendingPaste = null; renderView(); return; }
+  const dirLink = e.target.closest("[data-tl-dir]");
+  if (dirLink) return; // 링크를 그대로 열기
+  const slot = e.target.closest("[data-tl-slot]");
+  if (slot){
+    const pi = Number(slot.dataset.tlSlot);
+    tlSel = (tlSel === pi) ? null : pi;
+    tlAdd = null;
+    renderView();
+    return;
+  }
+  const untimedRow = e.target.closest("[data-tl-untimed]");
+  if (untimedRow){
+    const pi = Number(untimedRow.dataset.tlUntimed);
+    tlSel = (tlSel === pi) ? null : pi;
+    tlAdd = null;
+    renderView();
+    return;
+  }
+  const sugg = e.target.closest("[data-tl-add-suggest]");
+  if (sugg){
+    const k = Number(sugg.dataset.tlAddSuggest);
+    const time = sugg.dataset.time;
+    const p = PLACES[k]; if (!p) return;
+    const i = activeDay;
+    const d = state.days[i];
+    if ((d.places || []).some(x => String(x.name || "").trim() === p.name)){ showToast(`Day ${i+1}에 이미 있습니다`); tlAdd = null; renderView(); return; }
+    mutate(() => { removeSameNameFromStorage(p.name); d.places.push({ time, name: p.name, note: "" }); }, { toast: `Day ${i+1} ${time} · "${p.name}" 추가` });
+    tlAdd = null; tlSel = null; renderView();
+    return;
+  }
+  const dur = e.target.closest("[data-tl-dur]");
+  if (dur){
+    const pi = Number(dur.dataset.pi);
+    const n = Number(dur.dataset.tlDur);
+    const i = activeDay;
+    mutate(() => { state.days[i].places[pi].dur = n; });
+    renderView();
+    return;
+  }
+  const close = e.target.closest("[data-tl-close]");
+  if (close){ tlSel = null; renderView(); return; }
+  const del = e.target.closest("[data-tl-del]");
+  if (del){
+    const pi = Number(del.dataset.tlDel);
+    const i = activeDay;
+    const nm = state.days[i].places[pi] && state.days[i].places[pi].name;
+    if (!confirm(`"${nm}"을(를) 지울까요?`)) return;
+    mutate(() => { state.days[i].places.splice(pi, 1); }, { toast: `"${nm}" 지움` });
+    tlSel = null; renderView();
+    return;
+  }
+  const ok = e.target.closest("[data-tl-add-ok]");
+  if (ok){
+    const inp = document.querySelector("[data-tl-add-input]");
+    const time = inp ? inp.dataset.tlAddInput : null;
+    const name = (inp && inp.value || "").trim();
+    if (!time || !name) return;
+    const i = activeDay;
+    const d = state.days[i];
+    if ((d.places || []).some(x => String(x.name || "").trim() === name)){ showToast(`Day ${i+1}에 이미 있습니다`); tlAdd = null; renderView(); return; }
+    mutate(() => { removeSameNameFromStorage(name); d.places.push({ time, name, note: "" }); }, { toast: `Day ${i+1} ${time} · "${name}" 추가` });
+    tlAdd = null; tlSel = null; renderView();
+    return;
+  }
+  const trk = e.target.closest("#tlTrack");
+  if (trk){
+    if (e.target.closest(".tl-fixed, .tl-travel, .tl-hlabel, .tl-line, .tl-slot, .tl-untimed")) return;
+    const rect = trk.getBoundingClientRect();
+    const y = e.clientY - rect.top;
+    const mins = TL_START + Math.floor(y / TL_SLOT) * TL_SLOT;
+    const clamped = Math.max(TL_START, Math.min(TL_END - TL_SLOT, mins));
+    tlAdd = { time: minToTime(clamped) };
+    tlSel = null;
+    renderView();
+    return;
+  }
+});
+document.addEventListener("keydown", e => {
+  const inp = e.target.closest && e.target.closest("[data-tl-add-input]");
+  if (inp && e.key === "Enter"){ const b = document.querySelector("[data-tl-add-ok]"); if (b) b.click(); }
+  if (e.key === "Escape" && tlAdd){ tlAdd = null; renderView(); }
+});
+document.addEventListener("change", e => {
+  const tm = e.target.closest("[data-tl-time]");
+  if (tm){
+    const pi = Number(tm.dataset.tlTime);
+    const i = activeDay;
+    mutate(() => { state.days[i].places[pi].time = tm.value; });
+    renderView();
+    return;
+  }
+  const mv = e.target.closest("[data-tl-move]");
+  if (mv && mv.value !== ""){
+    const pi = Number(mv.dataset.tlMove);
+    const i = activeDay;
+    const v = mv.value;
+    const p = state.days[i].places[pi];
+    mutate(() => {
+      state.days[i].places.splice(pi, 1);
+      if (v === "__storage__") state.storage.push({ name: p.name, note: p.note || "" });
+      else state.days[Number(v)].places.push(p);
+    }, { toast: v === "__storage__" ? `"${p.name}" 보관함으로` : `"${p.name}" Day ${Number(v)+1}로` });
+    tlSel = null; renderView();
   }
 });
 
@@ -2526,7 +3603,7 @@ function bindEvents(){
   if (moreBtn && moreMenu){
     moreBtn.addEventListener("click", e => {
       e.stopPropagation();
-      if (moreMenu.classList.contains("open")){ moreMenu.classList.remove("open"); } else { moreMenu.classList.add("open"); }
+      moreMenu.classList.toggle("open");
     });
     document.addEventListener("click", e => {
       if (!moreMenu.contains(e.target) && e.target !== moreBtn) moreMenu.classList.remove("open");
@@ -2779,6 +3856,7 @@ function bindEvents(){
     const t = e.target.closest("[data-tab]");
     if (!t) return;
     activeDay = Number(t.dataset.tab);
+    tlSel = null; tlAdd = null; pendingPaste = null;
     renderDayTabs();
     renderViewDay();
   });
@@ -2807,6 +3885,104 @@ function fillFromState(){
   document.getElementById("hotelLat").value = h.lat || "";
   document.getElementById("hotelLon").value = h.lon || "";
 }
+/* ================= 10차: Google 지도 붙여 넣기 / 공유 대상 ==================== */
+function pasteContextFromInput(inp){
+  const diAttr = inp.getAttribute("data-v-add-input");
+  if (diAttr != null) return { ctx: "v", di: Number(diAttr), time: "" };
+  const timeAttr = inp.getAttribute("data-tl-add-input");
+  if (timeAttr != null) return { ctx: "tl", di: activeDay, time: timeAttr || (tlAdd && tlAdd.time) || "" };
+  return null;
+}
+function doPasteAdd(pp, di){
+  if (!pp || !pp.name) return false;
+  const d = state.days[di]; if (!d) return false;
+  const p = { time: pp.time || "", name: pp.name, note: pp.memo || "" };
+  if (pp.gmap) p.gmap = pp.gmap;
+  if (pp.lat != null){ p.lat = pp.lat; p.lon = pp.lon; }
+  mutate(() => { removeSameNameFromStorage(pp.name); d.places.push(p); }, { toast: `Day ${di + 1}에 "${pp.name}" 추가` });
+  return true;
+}
+function showShareWindow(text){
+  const parsed = parseGooglePaste(text);
+  if (!parsed){ showToast("공유 내용을 해석하지 못했습니다."); return; }
+  sharePayload = { name: parsed.name, memo: parsed.memo, gmap: parsed.gmap, lat: parsed.lat, lon: parsed.lon };
+  shareDay = 0;
+  document.getElementById("shareName").textContent = parsed.name;
+  const daysEl = document.getElementById("shareDays");
+  daysEl.innerHTML = state.days.map((d, i) => `<button type="button" data-share-day="${i}" class="${i === 0 ? "on" : ""}">Day ${i + 1}</button>`).join("");
+  const tInput = document.getElementById("shareTime");
+  if (tInput && !tInput.value) tInput.value = "10:00";
+  document.getElementById("shareModal").classList.add("open");
+}
+function closeShareWindow(){
+  const m = document.getElementById("shareModal");
+  if (m) m.classList.remove("open");
+  sharePayload = null;
+}
+document.addEventListener("paste", e => {
+  const inp = e.target;
+  if (!(inp instanceof HTMLInputElement)) return;
+  const ctx = pasteContextFromInput(inp);
+  if (!ctx) return;
+  const raw = (e.clipboardData && e.clipboardData.getData("text/plain")) || "";
+  if (!raw.trim()) return;
+  const parsed = parseGooglePaste(raw);
+  if (!parsed) return;
+  e.preventDefault();
+  pendingPaste = { ctx: ctx.ctx, di: ctx.di, time: ctx.time, name: parsed.name, memo: parsed.memo, gmap: parsed.gmap, lat: parsed.lat, lon: parsed.lon };
+  renderView();
+});
+document.addEventListener("click", e => {
+  const ok = e.target.closest("[data-paste-ok]");
+  if (ok){
+    if (pendingPaste){
+      const pp = pendingPaste; pendingPaste = null;
+      const keepTl = pp.ctx === "tl";
+      doPasteAdd(pp, pp.di);
+      if (keepTl){ tlAdd = null; tlSel = null; }
+      renderView();
+    }
+    return;
+  }
+  const c = e.target.closest("[data-paste-cancel]");
+  if (c){ pendingPaste = null; renderView(); return; }
+  const sd = e.target.closest("[data-share-day]");
+  if (sd){
+    shareDay = Number(sd.getAttribute("data-share-day"));
+    sd.parentNode.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === sd));
+    return;
+  }
+});
+document.getElementById("shareOkBtn").addEventListener("click", () => {
+  if (!sharePayload){ closeShareWindow(); return; }
+  const di = (shareDay >= 0 && shareDay < state.days.length) ? shareDay : 0;
+  const time = (document.getElementById("shareTime").value || "").trim();
+  const p = { time, name: sharePayload.name, note: sharePayload.memo || "" };
+  if (sharePayload.gmap) p.gmap = sharePayload.gmap;
+  if (sharePayload.lat != null){ p.lat = sharePayload.lat; p.lon = sharePayload.lon; }
+  const d = state.days[di];
+  if (!d){ closeShareWindow(); return; }
+  mutate(() => { removeSameNameFromStorage(sharePayload.name); d.places.push(p); }, { toast: `Day ${di + 1}에 "${sharePayload.name}" 추가` });
+  closeShareWindow();
+});
+document.getElementById("shareCancelBtn").addEventListener("click", () => closeShareWindow());
+document.getElementById("shareModal").addEventListener("click", e => { if (e.target.id === "shareModal") closeShareWindow(); });
+/* 공유 대상 파라미터 캡처: 앱이 ?title=&text=&url= 로 열리면 값을 보관하고 주소는 바로 지운다.
+   잠긴 상태로 열렸다면 init(잠금 해제 후)에서 sessionStorage로 값을 이어 창을 띄운다. */
+(function captureShareParams(){
+  try {
+    if (!location.search) return;
+    const q = new URLSearchParams(location.search);
+    const t = (q.get("title") || "").trim();
+    const x = (q.get("text") || "").trim();
+    const u = (q.get("url") || "").trim();
+    if (!t && !x && !u) return;
+    const text = [t, x, u].filter(Boolean).join("\n");
+    sessionStorage.setItem("share-pending", text);
+    history.replaceState(null, "", location.pathname + location.hash);
+  } catch(e){}
+})();
+
 async function init(){
   await loadState();
   const firstNonEmpty = state.days.findIndex(d => d.places && d.places.some(p => String(p.name||"").trim()));
@@ -2818,6 +3994,10 @@ async function init(){
   fitPending = true;
   renderAll(false);
   loadWeather();
+  /* 10차: 공유 대상 창 (잠금 전 파라미터는 init 시점에 이어서 띄운다) */
+  let shareText = null;
+  try { shareText = sessionStorage.getItem("share-pending"); sessionStorage.removeItem("share-pending"); } catch(e){}
+  if (shareText) showShareWindow(shareText);
 }
 if(document.readyState === "loading"){
   document.addEventListener("DOMContentLoaded", () => boot());
