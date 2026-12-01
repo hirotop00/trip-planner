@@ -3,7 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0e7490">
 <title>도쿄 가족여행 계획 앱</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
@@ -326,17 +325,6 @@
   .gmap-tag.no-pin{background:#f3f4f6;color:#6b7280;border-color:#e5e7eb}
   .paste-confirm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;padding:10px 12px;border:1px solid #fcd34d;background:#fffbeb;border-radius:12px;font-size:13px}
   .paste-confirm .pc-text{flex:1;min-width:180px;font-weight:700;color:#78350f}
-  #shareModal{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:9500;display:none;align-items:center;justify-content:center;padding:16px}
-  #shareModal.open{display:flex}
-  .share-box{background:#fff;border-radius:16px;padding:20px;max-width:420px;width:100%;box-shadow:0 16px 48px rgba(0,0,0,.3)}
-  .share-box h2{margin:0 0 6px;font-size:18px}
-  .share-name{font-size:14px;color:#374151;margin:0 0 10px;font-weight:700;word-break:break-all}
-  .share-days{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
-  .share-days button{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer}
-  .share-days button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-  .share-time-row{display:flex;gap:8px;align-items:center;margin:10px 0 4px}
-  .share-time-row input[type="time"]{flex:1}
-  #shareModal .share-cancel{width:100%;margin-top:8px}
   #lockScreen{position:fixed;inset:0;background:#0f172a;z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px}
   #lockScreen.hidden{display:none}
   .lock-card{background:#fff;border-radius:16px;padding:28px 24px;max-width:380px;width:100%;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.35)}
@@ -562,17 +550,6 @@
       <a class="dir-btn" id="mMap" href="#" target="_blank" rel="noopener">🗺️ Google 지도에서 숙소 보기</a>
       <a class="dir-btn" id="mReturn" href="#" target="_blank" rel="noopener">↩ 숙소로 돌아가는 길</a>
     </div>
-  </div>
-</div>
-
-<div id="shareModal" role="dialog" aria-modal="true">
-  <div class="share-box">
-    <h2>🗺️ 어느 날, 몇 시에 넣을까요?</h2>
-    <p class="share-name" id="shareName"></p>
-    <div class="share-days" id="shareDays"></div>
-    <label for="shareTime" style="display:block;font-size:12px;font-weight:700;color:#374151;margin:8px 0 4px">시각</label>
-    <div class="share-time-row"><input type="time" id="shareTime" value="10:00"><button class="btn" id="shareOkBtn" type="button">넣기</button></div>
-    <button class="btn ghost share-cancel" id="shareCancelBtn" type="button">취소</button>
   </div>
 </div>
 
@@ -1782,7 +1759,7 @@
  ]
 }
 </script>
-<script id="trip-locked" type="application/json">{"v":1,"salt":"kvJ0JiZSzXaFTwuFJyZNjw==","iv":"CPdl+E13JhGMIZeY","ct":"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"}</script>
+<script id="trip-locked" type="application/json">{"v":1,"salt":"1kixtGZ4Snu84l9LXvmcoA==","iv":"SrtCrnt/57z0If+p","ct":"fnv6Ws7ri8D8X7EWndTOEzwlNCm3AjNq/EhVYw8QpL0+pppGy8I4qEGysxsIlbKCguv8ZpWa1aF8niLHlfW+0kI/Sa7AAhZqsCDZgluqJdsz9UY3IEpmJfaup9ENKmVx992JORD58w0zqi2OaLYr6WmQODbYdQGuZONpvtoZxHYXckYZY41MgS3MrFXjtIxsF0nrImKMvB8d12mAGf7LVm9jGOxdNg6Zef3rrgQdDNDhZ8Tsuqh7oUW/pGQvfP8QXm/z7f8cwt/pyQIyTHAUcs+8daHNRib1si7X1kKD5SN8z+LVUxeOEeTk9JIs1Ja7MhpCOsMTdVpBC7z8y4OvWkmYUUPyZ9qVYsFxEUPF8Wr6g3ryCC2RsaxnVmQbRVHy6MM1LNRzI+YbGU8f8miaX1Xe/vSEYCfUj9e+lkgneA4mFxSUPf9rXlSH1H+QgRXt6iVrEyfohnBn0IAgI6dos/DQ671bjKodlOz87e605+GrIcw5DxSJtVCg5p7qjCG3ZSyJVqDbSj6P+JF8H3te3+ieQb2qHG8RBLA2FcfIs1UqELFf31beX3QpSsR4EviAST8ZKD6l2p5YVkMiKI94RK+s4jx1AdS5lpmpGZ4ZXHPq69ohcoAdH3Y2hLgbpb4LRqV8prXF7YRQHql/21V5N7UU7h4wlFZhXMLnQI0qo1VPVy+28fle5AeApoZ+WPuTwA1qRqwA0nmnE95X7+uL4yLMTJLzeN/BoG3AfG4xPKUrLPtGo8+fSx+z6eKhjpttJOTCnjHD+mZojYFKRqUh9JbUgcaI04eQKbFAmoOqn0Fv0g0+dTLFmWxwSVbRv6FdakfpmFLgFsUgBf+yCg86MnVolbClNzoH7gOZsx0HBmXZ1r6qQxffkd4ZbXafcAa8wHZKjzd3hPYZyoNUe34RPDA7eaBSlqlvVNokNoITOWAlguLmW1mgvL9gzYycXHhSU72y48XV6A+UfzHpupAKdAIUbj3bgtKZ9SPUNtRmPFf0EWWCSAxCNrQDjfkiwIC4qWfTTd4VCbrRO/g1ZL7o/EOYYsEJr0uWA9laY63ICuBlDYQsvWoU/QU4s0b6KfqEWlWIe8Hu1XawrZIA3dMMhO5aSWawq0EYriN4cEuGcjLDHPMHSx+q0fuulcc7NY8apx8jQsdS2zkXsz+vfKkU18CbWlDN8QqjM+wuHiKU1R9suKMuWy6Bc7mRiHn9rfTTrkTWwglVlIlQUYZtphXx4yOwuNvUL4K8YeFV3WXNPruyYSceylgFkh+XICovejqgg7rdfzYKURgvtKFFW9d5w6tb+3kRx4w5Ftbb1oYCYFeBEoAPXptz6RPMKGOFMNRHwHza5ehqWB8aJvBwNI0VJ6q22zTvsyVtTMocTpTNBFYFhqt5DQPgEZut+O9d8Uns9/I8bcKDhncxmx3P7Zgden7Zyty81nAQdmP8D3mX5Spq7Yq9qlC2E0pqBdy+PHvlhSmS8if/m3ik1FN0h6sKzOmNcBD7PYYBA0H6oEnHtBKxs6I4GTy2lguiv2WUeuJDwHoMvWyPD+PrX7cT34EfAC2podVCMRtTYcgLmVSAGf6wAkU45ftxThLDit4+9D3NwDPnN+sgxHrSkbv8JBmmIH4elLZcicAyi9tRdXvNQLXcEpqEIp8klTZXpznsOP9VWWKwafUBytXD9pgaDp27e+WuF2XWmJGl1vKRsEZFeSpN/JEVPA20yUm/svPQOjM5s8R2PGRGI9mwJv8ddxAyt1fm0+U8nVVWMCmGnFAjtn26IdLSV9RQ+0Y2an49oc/xfMfcPbjDt5meli9gy4i6ardla6dseQswLNN/VMPU8CFF8kamceg4ncWjg6wpMGmtvC7fOXoODCzqyn+msRBEy6fLCR3knts3FmnCJ5GWQGucG5yCtuuL2QJ4CvWM0OuVNSZ4Zt9dvjfiGCl3AmTkJGeF0RX+rihJr1br6ibRi88S7RmvNPMek0fr86uXWJyKmzfjGz8C/+qp8IVvs6MYgxHxEiDMDgXWWgHGZBBwbEaaK45nOWrbhTGhlc2DzN3SUCfexCNrCzkyYab0KYOShdF1dx1TZWsxPgLssHDBWbBnaeL30ak6PNeILMAY/XpKyH3wFW6XmRsp2Si0LWgYahjCJx7cgjTu+vTuOP13VKYpeZzoRYBOyOpREAy3RUQVjwr/yajzT9FviOaHy6BIDAVi8dtovFEl0Rh0bBfRwY2XwistCtpTg9a/iv2pvD3pRk6zr7WNBZ/d32lJghoV"}</script>
 <script>
 /* ============ lock layer (2026-12-01 재생성) ============
    잠금 화면·키 저장·boot·기기 잠그기·#e= 암호화 공유 링크를 제공한다.
@@ -2033,8 +2010,6 @@ let dayViewTab = "timeline"; // "timeline"(시간표, 기본) | "list"(목록)
 let tlSel = null;             // 선택된 방문지 칸의 pi
 let tlAdd = null;             // {time:"HH:MM"} 추가 창 표시 (null=닫힘)
 let pendingPaste = null;      // 10차: 붙여 넣기 해석 결과 (목록 보기·시간표 추가 창 공유)
-let sharePayload = null;      // 10차: 공유 대상 창의 해석 결과 {name, memo, gmap, lat, lon}
-let shareDay = 0;             // 10차: 공유 대상 창의 선택된 날짜
 
 function normalizeStr(s){ return String(s||"").toLowerCase().replace(/[\s\.,·\-\(\)／/·]/g,""); }
 /* 10차: 붙여 넣기(Google 지도) 해석 */
@@ -2248,20 +2223,31 @@ function addPlaceMarkers(){
   const hc = hotelCoords();
   const items = getMapPlaceList();
   items.forEach((it) => {
-    // direct-input places without verifiable coordinates: no marker (links still work)
-    if (!it.found) return;
-    const icon = it.storage
-      ? L.divIcon({ className:"place-marker",
-          html:"<span style='display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#9ca3af;color:#fff;font-size:13px;font-weight:800;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)'>?</span>",
-          iconSize:[24,24], iconAnchor:[12,12]})
-      : L.divIcon({ className:"place-marker",
-          html:`<span style="display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:${dayColor(it.dayIndex)};color:#fff;font-size:14px;font-weight:800;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)">${it.order + 1}</span>`,
-          iconSize:[26,26], iconAnchor:[13,13]});
-    const m = L.marker([it.found.lat, it.found.lon], {icon}).addTo(map);
-    const station = it.found ? it.found.station : "";
+  // direct-input places without verifiable coordinates: no marker (links still work)
+  if (!it.found) return;
+  if (it.storage){
+    if (!showStoragePins) return;
+    const si = it.order;
+    const s = (state.storage || [])[si] || { name: it.name, note: "" };
+    const icon = L.divIcon({ className:"place-marker",
+        html:"<span style='display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#9333ea;color:#fff;font-size:12px;font-weight:800;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4)'>보</span>",
+        iconSize:[28,28], iconAnchor:[14,14]});
+    const m = L.marker([it.found.lat, it.found.lon], {icon, zIndexOffset:1000}).addTo(map);
     const popupHref = (it.found && it.found.gmap) ? it.found.gmap : mapsSearchUrl(it.found, it.name);
-    m.bindPopup(`<b>${it.storage ? "🗓️ 미정" : "Day " + (it.dayIndex + 1)} · ${escapeHtml(it.found ? it.found.name : it.name)}</b>${station ? "<br>가까운 역: " + escapeHtml(station) : ""}<br><a href="${escapeHtml(popupHref)}" target="_blank" rel="noopener">🔗 Google 지도에서 열기</a>`);
+    const memo = String(s.note || "").trim();
+    const dayBtns = state.days.map((d, di) => `<button type="button" class="btn xs" style="margin:2px" data-store-day="${di}" data-store-idx="${si}">Day ${di+1}${d.date ? " (" + Number(d.date.slice(8)) + "일)" : ""}</button>`).join("");
+    m.bindPopup(`<b>🗓️ 미정 · ${escapeHtml(it.found ? it.found.name : it.name)}</b>${memo ? "<br><span style='font-size:12px'>메모: " + escapeHtml(memo) + "</span>" : ""}<br><div style="margin-top:6px">일정에 넣기:<br>${dayBtns}</div><a href="${escapeHtml(popupHref)}" target="_blank" rel="noopener">🔗 Google 지도에서 열기</a>`);
     placeMarkers.push(m);
+    return;
+  }
+  const icon = L.divIcon({ className:"place-marker",
+      html:`<span style="display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:${dayColor(it.dayIndex)};color:#fff;font-size:14px;font-weight:800;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)">${it.order + 1}</span>`,
+      iconSize:[26,26], iconAnchor:[13,13]});
+  const m = L.marker([it.found.lat, it.found.lon], {icon}).addTo(map);
+  const station = it.found ? it.found.station : "";
+  const popupHref = (it.found && it.found.gmap) ? it.found.gmap : mapsSearchUrl(it.found, it.name);
+  m.bindPopup(`<b>Day ${it.dayIndex + 1} · ${escapeHtml(it.found ? it.found.name : it.name)}</b>${station ? "<br>가까운 역: " + escapeHtml(station) : ""}<br><a href="${escapeHtml(popupHref)}" target="_blank" rel="noopener">🔗 Google 지도에서 열기</a>`);
+  placeMarkers.push(m);
   });
   if(hc){
     state.days.forEach((d, di) => {
@@ -2286,6 +2272,17 @@ function addPlaceMarkers(){
 }
 /* 후보 장소 핀: 아직 일정·보관함에 없는 장소를 작은 핀으로 보여 동선 짜기를 돕는다 (Claude, 12-01) */
 let showCandPins = localStorage.getItem("tokyo-trip-cand-pins") !== "0";
+let showStoragePins = localStorage.getItem("tokyo-trip-storage-pins") !== "0";
+/* 한글 조사(을/를) — 보관함 핀 알림용 */
+function particleEul(s){
+  const str = String(s||"").trim();
+  if (!str) return "를";
+  const code = str.charCodeAt(str.length - 1);
+  if (code >= 0xAC00 && code <= 0xD7A3){
+    return ((code - 0xAC00) % 28 === 0) ? "를" : "을";
+  }
+  return "를";
+}
 const TAG_PIN = { "꼭 갈 곳":["★","#dc2626"], "맛집":["🍣","#ea580c"], "쇼핑":["🛍","#db2777"], "패션":["👕","#9333ea"], "전자제품":["🎮","#2563eb"], "전망":["🏙","#0891b2"] };
 function candPinStyle(p){
   for (const t of (p.tags||[])) if (TAG_PIN[t]) return TAG_PIN[t];
@@ -2326,10 +2323,32 @@ document.addEventListener("click", e => {
   }
 });
 document.addEventListener("change", e => {
-  if (e.target.id !== "candPinToggle") return;
-  showCandPins = e.target.checked;
-  localStorage.setItem("tokyo-trip-cand-pins", showCandPins ? "1" : "0");
+  if (e.target.id === "candPinToggle"){
+    showCandPins = e.target.checked;
+    localStorage.setItem("tokyo-trip-cand-pins", showCandPins ? "1" : "0");
+    renderMap();
+    return;
+  }
+  if (e.target.id !== "storagePinToggle") return;
+  showStoragePins = e.target.checked;
+  localStorage.setItem("tokyo-trip-storage-pins", showStoragePins ? "1" : "0");
   renderMap();
+});
+document.addEventListener("click", e => {
+  const d = e.target.closest("[data-store-day]");
+  if (!d) return;
+  const si = Number(d.getAttribute("data-store-idx"));
+  const di = Number(d.getAttribute("data-store-day"));
+  const item = (state.storage || [])[si];
+  if (!item || !(di >= 0 && di < state.days.length)) return;
+  const name = String(item.name || "").trim();
+  if (!name) return;
+  if (map) map.closePopup();
+  mutate(() => {
+    const [moved] = state.storage.splice(si, 1);
+    removeSameNameFromStorage(moved.name);
+    state.days[di].places.push(moved);
+  }, { toast: `${name}${particleEul(name)} Day ${di + 1}에 넣었습니다` });
 });
 function renderMap(){
   if(!map){ renderLegend(); return; }
@@ -2347,8 +2366,9 @@ function renderLegend(){
   state.days.forEach((d, di) => {
     if (d.places.some(p => String(p.name||"").trim())) items.push(`<span class='chip'><span class='dot' style='background:${dayColor(di)}'></span> Day ${di+1}</span>`);
   });
-  if ((state.storage||[]).some(s => String(s.name||"").trim())) items.push(`<span class='chip'><span class='dot' style='background:#9ca3af'></span> 미정 보관함</span>`);
+  if ((state.storage||[]).some(s => String(s.name||"").trim())) items.push(`<span class='chip'><span class='dot' style='background:#9333ea'></span> 미정 보관함</span>`);
   items.push(`<label class='chip' style='margin:0;font-weight:600;cursor:pointer'><input type='checkbox' id='candPinToggle' ${showCandPins ? "checked" : ""}> 추천 장소 핀</label>`);
+  items.push(`<label class='chip' style='margin:0;font-weight:600;cursor:pointer'><input type='checkbox' id='storagePinToggle' ${showStoragePins ? "checked" : ""}> 보관함</label>`);
   if (showCandPins) items.push(CAND_TAGS.slice(1).map(t => { const pr = TAG_PIN[t] || ["•","#64748b"]; const [s,c] = pr; return `<span class='chip'><span style='color:${c};font-weight:800'>${s}</span> ${escapeHtml(t)}</span>`; }).join(" "));
   el.innerHTML = items.join(" ");
 }
@@ -2811,6 +2831,7 @@ function renderStorage(){
           <option value="">날짜로 옮기기…</option>
           ${state.days.map((dd, di) => `<option value="${di}">Day ${di+1} · ${escapeHtml(dd.date ? shortDate(dd.date) : "미정")}</option>`).join("")}
         </select>
+        <span style="display:flex;gap:4px;flex-wrap:wrap">${state.days.map((dd, di) => `<button class="btn xs" data-store-day="${di}" data-store-idx="${i}" type="button">Day ${di+1}</button>`).join("")}</span>
         <button class="btn xs danger" data-storage-del="${i}" type="button">삭제</button>
       </div>
     </div>`;
@@ -3902,23 +3923,6 @@ function doPasteAdd(pp, di){
   mutate(() => { removeSameNameFromStorage(pp.name); d.places.push(p); }, { toast: `Day ${di + 1}에 "${pp.name}" 추가` });
   return true;
 }
-function showShareWindow(text){
-  const parsed = parseGooglePaste(text);
-  if (!parsed){ showToast("공유 내용을 해석하지 못했습니다."); return; }
-  sharePayload = { name: parsed.name, memo: parsed.memo, gmap: parsed.gmap, lat: parsed.lat, lon: parsed.lon };
-  shareDay = 0;
-  document.getElementById("shareName").textContent = parsed.name;
-  const daysEl = document.getElementById("shareDays");
-  daysEl.innerHTML = state.days.map((d, i) => `<button type="button" data-share-day="${i}" class="${i === 0 ? "on" : ""}">Day ${i + 1}</button>`).join("");
-  const tInput = document.getElementById("shareTime");
-  if (tInput && !tInput.value) tInput.value = "10:00";
-  document.getElementById("shareModal").classList.add("open");
-}
-function closeShareWindow(){
-  const m = document.getElementById("shareModal");
-  if (m) m.classList.remove("open");
-  sharePayload = null;
-}
 document.addEventListener("paste", e => {
   const inp = e.target;
   if (!(inp instanceof HTMLInputElement)) return;
@@ -3946,43 +3950,7 @@ document.addEventListener("click", e => {
   }
   const c = e.target.closest("[data-paste-cancel]");
   if (c){ pendingPaste = null; renderView(); return; }
-  const sd = e.target.closest("[data-share-day]");
-  if (sd){
-    shareDay = Number(sd.getAttribute("data-share-day"));
-    sd.parentNode.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === sd));
-    return;
-  }
 });
-document.getElementById("shareOkBtn").addEventListener("click", () => {
-  if (!sharePayload){ closeShareWindow(); return; }
-  const di = (shareDay >= 0 && shareDay < state.days.length) ? shareDay : 0;
-  const time = (document.getElementById("shareTime").value || "").trim();
-  const p = { time, name: sharePayload.name, note: sharePayload.memo || "" };
-  if (sharePayload.gmap) p.gmap = sharePayload.gmap;
-  if (sharePayload.lat != null){ p.lat = sharePayload.lat; p.lon = sharePayload.lon; }
-  const d = state.days[di];
-  if (!d){ closeShareWindow(); return; }
-  mutate(() => { removeSameNameFromStorage(sharePayload.name); d.places.push(p); }, { toast: `Day ${di + 1}에 "${sharePayload.name}" 추가` });
-  closeShareWindow();
-});
-document.getElementById("shareCancelBtn").addEventListener("click", () => closeShareWindow());
-document.getElementById("shareModal").addEventListener("click", e => { if (e.target.id === "shareModal") closeShareWindow(); });
-/* 공유 대상 파라미터 캡처: 앱이 ?title=&text=&url= 로 열리면 값을 보관하고 주소는 바로 지운다.
-   잠긴 상태로 열렸다면 init(잠금 해제 후)에서 sessionStorage로 값을 이어 창을 띄운다. */
-(function captureShareParams(){
-  try {
-    if (!location.search) return;
-    const q = new URLSearchParams(location.search);
-    const t = (q.get("title") || "").trim();
-    const x = (q.get("text") || "").trim();
-    const u = (q.get("url") || "").trim();
-    if (!t && !x && !u) return;
-    const text = [t, x, u].filter(Boolean).join("\n");
-    sessionStorage.setItem("share-pending", text);
-    history.replaceState(null, "", location.pathname + location.hash);
-  } catch(e){}
-})();
-
 async function init(){
   await loadState();
   const firstNonEmpty = state.days.findIndex(d => d.places && d.places.some(p => String(p.name||"").trim()));
@@ -3994,10 +3962,6 @@ async function init(){
   fitPending = true;
   renderAll(false);
   loadWeather();
-  /* 10차: 공유 대상 창 (잠금 전 파라미터는 init 시점에 이어서 띄운다) */
-  let shareText = null;
-  try { shareText = sessionStorage.getItem("share-pending"); sessionStorage.removeItem("share-pending"); } catch(e){}
-  if (shareText) showShareWindow(shareText);
 }
 if(document.readyState === "loading"){
   document.addEventListener("DOMContentLoaded", () => boot());
