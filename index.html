@@ -358,6 +358,7 @@
     <button class="mode-btn on" id="viewBtn" type="button">보기</button>
     <button class="mode-btn" id="editBtn" type="button">편집</button>
     <button class="hbtn" id="hotelBtn" type="button">🏨 숙소</button>
+    <button class="hbtn" id="syncChip" type="button" style="display:none"></button>
     <button class="hbtn more-btn" id="moreBtn" type="button">더보기 ⋯</button>
     <div class="more-menu" id="moreMenu">
       <button class="hbtn more-item" id="shareBtn" type="button">🔗 공유 링크 복사</button>
@@ -530,7 +531,11 @@
     </div>
 
   </details>
-    <p class="hint">※ 서버로 데이터를 보내지 않습니다. 입력은 이 브라우저에 저장됩니다. 가족과 공유하려면 [더보기] → 공유 링크를 복사하세요.</p>
+  <details class="card edit-sec" id="syncSec">
+    <summary>🔄 가족 동기화</summary>
+    <div class="card" id="syncBox"></div>
+  </details>
+    <p class="hint">※ 입력은 이 브라우저에 저장됩니다. [가족 동기화]를 연결하면 비공개 GitHub 저장소에도 저장됩니다. 한 번만 보여 주려면 [더보기] → 공유 링크를 복사하세요.</p>
   </div>
 </main>
 
@@ -1876,6 +1881,7 @@ async function loadState(){
         if (validateState(payload)){
           state = Object.assign(DEFAULT_STATE(), payload);
           state.storage = Array.isArray(payload.storage) ? payload.storage : [];
+          tripNotSaved = true;
           await saveState();
           history.replaceState(null, "", location.pathname);
           if (savedAt){ showBanner(`이 링크는 ${formatSavedAt(savedAt)} 기준으로 만들어진 링크입니다. 현재 공유된 것은 더 최신일 수 있습니다.`); }
@@ -1896,6 +1902,7 @@ async function loadState(){
       if (validateState(payload)){
         state = Object.assign(DEFAULT_STATE(), payload);
         state.storage = Array.isArray(payload.storage) ? payload.storage : [];
+        tripNotSaved = true;
         await saveState();
         history.replaceState(null, "", location.pathname);
         if (savedAt){ showBanner(`이 링크는 ${formatSavedAt(savedAt)} 기준으로 만들어진 링크입니다. 현재 공유된 것은 더 최신일 수 있습니다.`); }
@@ -1918,12 +1925,14 @@ async function loadState(){
       }
     }
   } catch(e){}
+  tripNotSaved = true;
   state = DEFAULT_STATE();
   await saveState();
   return false;
 }
 async function saveState(){
   if (!currentKey) return;
+  if (typeof syncOnSave === "function") syncOnSave();
   try {
     const enc = await encryptObj(currentKey, state);
     localStorage.setItem(LS_KEY, JSON.stringify({ v: 1, iv: enc.iv, ct: enc.ct }));
@@ -3455,7 +3464,7 @@ document.addEventListener("change", e => {
     const p = state.days[di].places[pi];
     mutate(() => {
       state.days[di].places.splice(pi, 1);
-      if (v === "__storage__") state.storage.push({ name: p.name, note: p.note || "" });
+      if (v === "__storage__") state.storage.push(Object.assign({}, p, { time: "" }));
       else state.days[Number(v)].places.push(p);
     }, { toast: v === "__storage__" ? `"${p.name}" 보관함으로` : `"${p.name}" Day ${Number(v)+1}로` });
   }
@@ -3564,7 +3573,7 @@ document.addEventListener("change", e => {
     const p = state.days[i].places[pi];
     mutate(() => {
       state.days[i].places.splice(pi, 1);
-      if (v === "__storage__") state.storage.push({ name: p.name, note: p.note || "" });
+      if (v === "__storage__") state.storage.push(Object.assign({}, p, { time: "" }));
       else state.days[Number(v)].places.push(p);
     }, { toast: v === "__storage__" ? `"${p.name}" 보관함으로` : `"${p.name}" Day ${Number(v)+1}로` });
     tlSel = null; renderView();
@@ -3735,7 +3744,7 @@ function bindEvents(){
       state.days[di].places.splice(pi, 1);
       if (val === "__storage__"){
         removeSameNameFromStorage(p.name);
-        state.storage.push({ name: p.name, note: p.note || "" });
+        state.storage.push(Object.assign({}, p, { time: "" }));
       } else {
         removeSameNameFromStorage(p.name);
         const target = Number(val);
@@ -3839,9 +3848,9 @@ function bindEvents(){
       const s = state.storage[i];
       if (!s) return;
       const target = Number(val);
-      state.days[target].places.push({ time: "", name: s.name, note: s.note || "" });
       state.storage.splice(i, 1);
       removeSameNameFromStorage(s.name);
+      state.days[target].places.push(Object.assign({}, s, { time: "" }));
     }, { toast: "날짜로 옮겼습니다" });
   });
 
@@ -3906,6 +3915,358 @@ function fillFromState(){
   document.getElementById("hotelLat").value = h.lat || "";
   document.getElementById("hotelLon").value = h.lon || "";
 }
+/* ================= 12차: 가족 동기화 (Claude, 2026-12-12) ==================== */
+/* SYNC-CORE START */
+/* DOM을 쓰지 않는 순수 함수. 시험: hermes-in/tasks/tokyo-sync-test.mjs */
+function syncKey(v){
+  if (Array.isArray(v)) return "[" + v.map(syncKey).join(",") + "]";
+  if (v && typeof v === "object") return "{" + Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => JSON.stringify(k) + ":" + syncKey(v[k])).join(",") + "}";
+  return JSON.stringify(v === undefined ? null : v);
+}
+function syncIndex(st){
+  const m = new Map();
+  if (!st) return m;
+  const put = (p, loc) => { const c = Object.assign({}, p); delete c._mt; m.set(p._id, { p, loc, key: loc + "|" + syncKey(c) }); };
+  (st.days || []).forEach(d => (d.places || []).forEach(p => put(p, d._id)));
+  (st.storage || []).forEach(p => put(p, "storage"));
+  return m;
+}
+function stampChanges(prev, cur, now){
+  const used = new Set();
+  const fix = o => {
+    if (!o._id || used.has(o._id)) o._id = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    used.add(o._id);
+  };
+  (cur.days || []).forEach(d => { fix(d); (d.places || []).forEach(fix); });
+  (cur.storage || []).forEach(fix);
+  const before = syncIndex(prev);
+  syncIndex(cur).forEach((c, id) => {
+    const b = before.get(id);
+    if (!b || b.key !== c.key || !c.p._mt) c.p._mt = now;
+  });
+  return cur;
+}
+function mergeTrip(base, local, remote){
+  const cp = x => x === undefined ? undefined : JSON.parse(JSON.stringify(x));
+  const pick = (b, l, r) => syncKey(l) !== syncKey(b) ? l : r;
+  const fields = (b, l, r, hold) => {
+    const out = {};
+    new Set([...Object.keys(r), ...Object.keys(l)]).forEach(k => {
+      if (hold.includes(k)){ out[k] = null; return; }
+      const v = pick(b ? b[k] : undefined, l[k], r[k]);
+      if (v !== undefined) out[k] = cp(v);
+    });
+    return out;
+  };
+  const order = (b, l, r, keep) => {
+    const moved = syncKey(l.filter(x => b.includes(x))) !== syncKey(b.filter(x => l.includes(x)));
+    const main = moved ? l : r, other = moved ? r : l;
+    const out = main.filter(x => keep.has(x));
+    other.forEach((x, i) => {
+      if (!keep.has(x) || out.includes(x)) return;
+      let at = 0;
+      for (let j = i - 1; j >= 0; j--){ const k = out.indexOf(other[j]); if (k >= 0){ at = k + 1; break; } }
+      out.splice(at, 0, x);
+    });
+    keep.forEach(x => { if (!out.includes(x)) out.push(x); });
+    return out;
+  };
+  const B = syncIndex(base), L = syncIndex(local), R = syncIndex(remote);
+  const chosen = new Map();
+  new Set([...R.keys(), ...L.keys()]).forEach(id => {
+    const b = B.get(id), l = L.get(id), r = R.get(id);
+    const lc = l && (!b || l.key !== b.key), rc = r && (!b || r.key !== b.key);
+    let c = null;
+    if (l && r) c = (lc && rc) ? ((l.key !== r.key && (l.p._mt || 0) > (r.p._mt || 0)) ? l : r) : (lc ? l : r);
+    else if (l) c = lc ? l : null;
+    else c = rc ? r : null;
+    if (c) chosen.set(id, { p: c.p, loc: c.loc });
+  });
+  const ids = a => (a || []).map(x => x._id);
+  const day = (st, id) => (st.days || []).find(d => d._id === id);
+  const keepDays = new Set([...ids(remote.days), ...ids(local.days)].filter(id => (day(local, id) && day(remote, id)) || !day(base, id)));
+  if (!keepDays.size) ids(remote.days).forEach(id => keepDays.add(id));
+  chosen.forEach(c => { if (c.loc !== "storage" && !keepDays.has(c.loc)) c.loc = "storage"; });
+  const list = loc => {
+    const at = st => loc === "storage" ? ids(st.storage) : ids((day(st, loc) || {}).places);
+    const keep = new Set([...chosen].filter(([, c]) => c.loc === loc).map(([id]) => id));
+    return order(at(base), at(local), at(remote), keep).map(id => cp(chosen.get(id).p));
+  };
+  const out = fields(base, local, remote, ["hotel", "days", "storage"]);
+  out.hotel = fields(base.hotel || {}, local.hotel || {}, remote.hotel || {}, []);
+  out.days = order(ids(base.days), ids(local.days), ids(remote.days), keepDays).map(id => {
+    const l = day(local, id), r = day(remote, id);
+    const d = fields(day(base, id), l || r, r || l, ["places"]);
+    d.places = list(id);
+    return d;
+  });
+  out.storage = list("storage");
+  return out;
+}
+/* SYNC-CORE END */
+
+const SYNC_REPO = "https://api.github.com/repos/hirotop00/trip-planner-data";
+const SYNC_LS = "tokyo-trip-sync", SYNC_BACKUP_LS = "tokyo-trip-before-sync";
+const SYNC_EVERY = 30000, SYNC_WAIT = 3000;
+let sync = null;            // { token, sha, base, seen } 연결 전에는 null
+let syncReady = false;      // syncStart 전에 온 저장은 세지 않는다
+let syncLast = null;        // 마지막으로 본 state (바뀐 장소 찾기)
+let syncApplying = false, syncBusy = false, syncAgain = false;
+let syncStop = "";          // "auth" | "bad": 사용자가 손대기 전까지 멈춤
+let syncRest = 0;           // 이 시각까지 쉼 (요청 한도)
+let syncTimer = null, syncPending = null, syncDoneAt = null, syncInputAt = 0;
+let syncStale = false;      // 같은 브라우저의 다른 창이 일정을 고침
+let tripNotSaved = false;   // loadState가 저장된 일정이 아닌 것(기본값·공유 링크)을 올렸는지
+
+class SyncError extends Error { constructor(kind){ super(kind); this.kind = kind; } }
+const syncSame = (a, b) => syncKey(a) === syncKey(b);
+
+async function syncRead(key){
+  try {
+    const o = JSON.parse(localStorage.getItem(key) || "null");
+    if (!o) return null;
+    if (o.iv && o.ct) return (typeof currentKey !== "undefined" && currentKey) ? await decryptObj(currentKey, o.iv, o.ct) : null;
+    return o;
+  } catch(e){ return null; }
+}
+async function syncWrite(key, obj){
+  try {
+    let o = obj;
+    if (typeof currentKey !== "undefined" && currentKey){ const enc = await encryptObj(currentKey, obj); o = { v: 1, iv: enc.iv, ct: enc.ct }; }
+    if (key === SYNC_LS && obj !== sync) return; // 쓰는 사이 연결을 끊었거나 바꿈
+    localStorage.setItem(key, JSON.stringify(o));
+  } catch(e){}
+}
+
+async function syncFetch(token, path, opt){
+  let res;
+  try {
+    res = await fetch(SYNC_REPO + path, Object.assign({ cache: "no-store" }, opt, {
+      headers: { "Accept": "application/vnd.github+json", "Authorization": "Bearer " + token },
+    }));
+  } catch(e){ throw new SyncError("offline"); }
+  if (res.status === 429 || (res.status === 403 && (res.headers.get("x-ratelimit-remaining") === "0" || res.headers.get("retry-after")))) throw new SyncError("limit");
+  if (res.status === 401 || res.status === 403) throw new SyncError("auth");
+  if (res.status >= 500) throw new SyncError("offline");
+  return res;
+}
+async function syncGet(token){
+  const res = await syncFetch(token, "/contents/trip.json?ref=main");
+  if (res.status === 404){
+    // 파일이 없는 것과 권한이 없는 것이 모두 404라 저장소를 따로 확인한다
+    const repo = await syncFetch(token, "");
+    if (!repo.ok) throw new SyncError("auth");
+    if ((await repo.json()).private !== true) throw new SyncError("public");
+    return null;
+  }
+  if (!res.ok) throw new SyncError("offline");
+  try {
+    const j = await res.json();
+    const bin = atob(String(j.content).replace(/\s/g, ""));
+    const f = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
+    const ok = f && validateState(f.state) && f.state.days.length && f.state.days.every(d => d._id && d.places.every(p => p._id)) && (f.state.storage || []).every(p => p && p._id);
+    if (!ok || !j.sha) throw 0;
+    return { sha: j.sha, state: f.state };
+  } catch(e){ throw new SyncError("bad"); }
+}
+/* 올린 뒤 새 sha를 돌려준다. 그 사이 다른 기기가 올렸으면 null */
+async function syncPut(token, snap, sha){
+  const bytes = new TextEncoder().encode(JSON.stringify({ v: 1, savedAt: new Date().toISOString(), state: snap }));
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  const body = { message: "Update trip", branch: "main", content: btoa(bin) };
+  if (sha) body.sha = sha;
+  const res = await syncFetch(token, "/contents/trip.json", { method: "PUT", body: JSON.stringify(body) });
+  if (res.status === 409 || res.status === 422) return null;
+  if (res.status === 404) throw new SyncError("auth");
+  if (!res.ok) throw new SyncError("offline");
+  return (await res.json()).content.sha;
+}
+
+function syncTyping(){
+  if (pendingPaste) return true;
+  const el = document.activeElement;
+  return !!(el && el.matches && el.matches("input,textarea,select") && el.id !== "syncToken" && Date.now() - syncInputAt < 20000);
+}
+function syncApply(next){
+  const openId = (state.days[activeDay] || {})._id, y = window.scrollY;
+  next = copyState(next); // base와 같은 객체를 나눠 쓰지 않게
+  state = Object.assign(DEFAULT_STATE(), next);
+  state.storage = Array.isArray(next.storage) ? next.storage : [];
+  const at = state.days.findIndex(d => d._id === openId);
+  activeDay = at >= 0 ? at : Math.min(activeDay, state.days.length - 1);
+  undoStack = []; tlSel = null;
+  syncLast = copyState(state);
+  syncApplying = true;
+  try { saveState(); } finally { syncApplying = false; }
+  fillFromState();
+  renderAll();
+  window.scrollTo(0, y);
+  showToast("다른 기기에서 고친 일정을 받았습니다.");
+}
+async function syncOnce(me){
+  for (let i = 0; i < 4; i++){
+    const got = await syncGet(me.token);
+    if (sync !== me) return;
+    if (!got && me.sha) me.sha = null; // 파일이 지워졌으면 새로 올린다
+    if (got && got.sha !== me.sha && !me.seen.includes(got.sha)){
+      if (syncTyping()){ syncSoon(SYNC_WAIT); return; }
+      const next = me.base ? mergeTrip(me.base, state, got.state) : got.state;
+      if (!syncSame(next, state)) syncApply(next);
+      if (me.sha) me.seen = [...me.seen, me.sha].slice(-50);
+      me.sha = got.sha; me.base = got.state;
+      await syncWrite(SYNC_LS, me);
+      if (sync !== me) return;
+    }
+    if (!me.base || !syncSame(me.base, state)){
+      syncShow("올리는 중");
+      const snap = copyState(state);
+      const sha = await syncPut(me.token, snap, me.sha);
+      if (sync !== me) return;
+      if (!sha){ await new Promise(r => setTimeout(r, 1000 + Math.random() * 1000)); continue; }
+      if (me.sha) me.seen = [...me.seen, me.sha].slice(-50);
+      me.sha = sha; me.base = snap;
+      await syncWrite(SYNC_LS, me);
+      if (!syncSame(snap, state)) syncSoon(SYNC_WAIT);
+    }
+    syncDoneAt = new Date();
+    syncShow("맞춤 완료 " + syncDoneAt.toTimeString().slice(0, 5));
+    return;
+  }
+  syncSoon(SYNC_EVERY);
+}
+async function syncRun(){
+  const me = sync;
+  if (!syncReady || !me || syncStop || syncStale || Date.now() < syncRest) return;
+  if (syncBusy){ syncAgain = true; return; }
+  syncBusy = true;
+  try { await syncOnce(me); }
+  catch(e){ if (sync === me) syncFail(e); }
+  finally {
+    syncBusy = false;
+    if (syncAgain){ syncAgain = false; syncSoon(200); }
+  }
+}
+function syncSoon(ms){ clearTimeout(syncTimer); syncTimer = setTimeout(syncRun, ms); }
+const SYNC_TEXT = {
+  auth: "토큰이 만료됐거나 권한이 없습니다. 새 토큰을 넣어 주세요. (trip-planner-data 저장소, Contents: Read and write)",
+  bad: "가족 일정 파일을 읽을 수 없어 동기화를 멈췄습니다. 이 기기의 일정은 그대로입니다.",
+  public: "일정 저장소가 공개 상태라 연결하지 않았습니다.",
+  offline: "인터넷에 연결되지 않았습니다. 연결되면 다시 해 주세요.",
+  limit: "GitHub 요청이 많아 5분 쉽니다.",
+};
+function syncFail(e){
+  const kind = e instanceof SyncError ? e.kind : "bad";
+  if (!(e instanceof SyncError)) console.error("sync", e);
+  if (kind === "limit"){ syncRest = Date.now() + 300000; syncShow("5분 뒤 다시 맞춤"); return; }
+  if (kind === "offline"){ syncShow("인터넷 없음, 나중에 맞춤"); return; }
+  syncStop = kind;
+  syncShow(kind === "auth" ? "토큰 확인 필요" : "동기화 멈춤");
+  syncPanel(SYNC_TEXT[kind]);
+}
+
+/* saveState()가 저장하기 전에 부른다 */
+function syncOnSave(){
+  if (!syncReady || syncApplying) return;
+  stampChanges(syncLast, state, Date.now());
+  syncLast = copyState(state);
+  if (sync) syncSoon(SYNC_WAIT);
+}
+async function syncStart(){
+  sync = await syncRead(SYNC_LS);
+  if (sync && !sync.token) sync = null;
+  if (sync && !Array.isArray(sync.seen)) sync.seen = [];
+  const before = syncKey(state);
+  stampChanges(sync && sync.base, state, Date.now());
+  syncLast = copyState(state);
+  syncApplying = true;
+  try { if (syncKey(state) !== before) saveState(); } finally { syncApplying = false; }
+  if (sync && tripNotSaved){ sync.sha = null; sync.base = null; sync.seen = []; } // 기본값이나 링크로 가족 일정을 덮지 않고 받는다
+  syncReady = true;
+  syncShow(sync ? "맞추는 중" : "");
+  syncPanel();
+  document.addEventListener("input", () => { syncInputAt = Date.now(); }, true);
+  document.addEventListener("focusin", () => { syncInputAt = Date.now(); });
+  const back = () => { if (syncStale) location.reload(); else if (!document.hidden) syncRun(); };
+  document.addEventListener("visibilitychange", () => { if (document.hidden) syncRun(); else back(); });
+  window.addEventListener("focus", () => { if (syncStale) location.reload(); });
+  window.addEventListener("online", syncRun);
+  window.addEventListener("storage", e => { if (sync && (e.key === LS_KEY || e.key === SYNC_LS) && !document.hasFocus()) syncStale = true; });
+  setInterval(() => { if (!document.hidden) syncRun(); }, SYNC_EVERY);
+  syncRun();
+}
+
+async function syncConnect(){
+  const inp = document.getElementById("syncToken"), btn = document.getElementById("syncConnectBtn");
+  const token = inp.value.trim();
+  if (!token) return;
+  if (!/^[\x21-\x7e]+$/.test(token)){ syncPanel("토큰을 다시 복사해 넣어 주세요."); return; }
+  btn.disabled = true; btn.textContent = "확인 중";
+  try {
+    const got = await syncGet(token);
+    syncStop = ""; syncRest = 0;
+    if (sync && sync.base){ sync = Object.assign({}, sync, { token }); await syncWrite(SYNC_LS, sync); syncShow("맞추는 중"); syncPanel(); syncRun(); return; } // 새 토큰으로 바꾸기만
+    if (got){ syncPending = { token, got }; syncPanel(); return; }
+    await syncBegin(token, null);
+  } catch(e){
+    syncPanel(SYNC_TEXT[e.kind] || SYNC_TEXT.bad);
+  }
+}
+async function syncBegin(token, got){
+  await syncWrite(SYNC_BACKUP_LS, { savedAt: new Date().toISOString(), state: copyState(state) });
+  syncPending = null;
+  sync = { token, sha: got ? got.sha : null, base: got ? got.state : null, seen: [] };
+  await syncWrite(SYNC_LS, sync);
+  syncShow("맞추는 중");
+  syncPanel();
+  syncRun();
+}
+function syncShow(text){
+  const el = document.getElementById("syncChip");
+  el.textContent = "🔄 " + text;
+  el.style.display = text ? "" : "none";
+  const at = document.getElementById("syncStatus");
+  if (at) at.textContent = text;
+}
+function syncPanel(msg){
+  const box = document.getElementById("syncBox");
+  const err = msg ? `<p style="color:#b91c1c;font-weight:700;font-size:14px">${escapeHtml(msg)}</p>` : "";
+  const form = `<div class="row2"><input type="password" id="syncToken" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="GitHub 토큰 (github_pat_…)"><button class="btn xs" id="syncConnectBtn" type="button">연결</button></div>`;
+  if (syncPending){
+    box.innerHTML = `${err}<p style="font-weight:700">가족 일정이 이미 있습니다. 어느 쪽을 쓸까요?</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn" data-sync="take" type="button">가족 일정 받기</button><button class="btn ghost" data-sync="replace" type="button">이 기기 일정으로 바꾸기</button><button class="btn ghost" data-sync="cancel" type="button">취소</button></div>
+      <p class="hint">보통은 [가족 일정 받기]를 누릅니다.</p>`;
+  } else if (sync){
+    box.innerHTML = `${err}<p>상태: <b id="syncStatus">${escapeHtml(document.getElementById("syncChip").textContent.replace(/^🔄 /, ""))}</b></p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn" data-sync="now" type="button">지금 맞추기</button><button class="btn ghost" data-sync="off" type="button">이 기기 연결 끊기</button></div>
+      ${syncStop === "auth" ? form : ""}
+      <p class="hint">고친 일정은 몇 초 뒤 올라가고, 앱이 켜져 있으면 30초마다 새 일정을 받습니다.</p>`;
+  } else {
+    box.innerHTML = `${err}<p>두 휴대폰에 같은 토큰을 넣으면 일정이 자동으로 맞춰집니다.</p>${form}
+      <p class="hint">토큰은 이 기기에만 저장되고 GitHub에만 보냅니다. 일정은 비공개 저장소에 저장됩니다.</p>`;
+  }
+  if (msg) document.getElementById("syncSec").open = true;
+}
+document.addEventListener("click", async e => {
+  if (e.target.closest("#syncChip")){ const d = document.getElementById("syncSec"); d.open = true; d.scrollIntoView({ behavior: "smooth" }); return; }
+  if (e.target.closest("#syncConnectBtn")){ syncConnect(); return; }
+  const b = e.target.closest("[data-sync]");
+  if (!b) return;
+  const a = b.dataset.sync;
+  if (a === "cancel"){ syncPending = null; syncPanel(); }
+  else if (a === "take" && syncPending){ await syncBegin(syncPending.token, null); }
+  else if (a === "replace" && syncPending){
+    if (confirm("가족 일정이 모두 이 기기의 일정으로 바뀝니다. 계속할까요?")) await syncBegin(syncPending.token, syncPending.got);
+  }
+  else if (a === "now"){ syncRest = 0; if (syncStop === "bad") syncStop = ""; syncRun(); }
+  else if (a === "off" && confirm("이 기기의 동기화를 끊을까요? 일정은 이 기기에 남습니다.")){
+    sync = null; syncStop = ""; clearTimeout(syncTimer);
+    try { localStorage.removeItem(SYNC_LS); } catch(x){}
+    syncShow(""); syncPanel();
+  }
+});
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "syncToken") syncConnect(); });
+
 /* ================= 10차: Google 지도 붙여 넣기 / 공유 대상 ==================== */
 function pasteContextFromInput(inp){
   const diAttr = inp.getAttribute("data-v-add-input");
@@ -3962,6 +4323,7 @@ async function init(){
   fitPending = true;
   renderAll(false);
   loadWeather();
+  syncStart();
 }
 if(document.readyState === "loading"){
   document.addEventListener("DOMContentLoaded", () => boot());
