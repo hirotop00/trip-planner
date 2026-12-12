@@ -90,6 +90,14 @@
   .wx-cell .precip{font-size:11px;color:var(--muted)}
   .wx-cell .umbrella{font-size:11px;font-weight:800;color:#0e7490;background:#e0f2fe;border-radius:6px;padding:1px 6px;margin-top:3px;display:inline-block}
   .wx-meta{font-size:11px;color:var(--muted);margin-top:6px}
+  .ms-bar{display:flex;gap:8px;margin-bottom:10px}
+  .ms-bar input{flex:1;min-width:0;width:auto;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:0}
+  .ms-bar .btn{flex:none;white-space:nowrap}
+  .ms-row{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:6px;font-size:15px;color:#0f172a;cursor:pointer}
+  .ms-row span{color:var(--muted);font-size:13px}
+  .ms-row small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+  .ms-rows{max-height:250px;overflow:auto}
+  .ms-foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
   .map-tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
   .map-tools button{background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:13px;font-weight:700;color:#0f172a}
   .map-tools button:hover{background:var(--accent-soft)}
@@ -325,34 +333,14 @@
   .gmap-tag.no-pin{background:#f3f4f6;color:#6b7280;border-color:#e5e7eb}
   .paste-confirm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;padding:10px 12px;border:1px solid #fcd34d;background:#fffbeb;border-radius:12px;font-size:13px}
   .paste-confirm .pc-text{flex:1;min-width:180px;font-weight:700;color:#78350f}
-  #lockScreen{position:fixed;inset:0;background:#0f172a;z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px}
-  #lockScreen.hidden{display:none}
-  .lock-card{background:#fff;border-radius:16px;padding:28px 24px;max-width:380px;width:100%;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.35)}
-  .lock-card h1{font-size:19px;margin:0 0 6px;color:#0f172a;letter-spacing:-.02em}
-  .lock-sub{margin:0 0 12px;font-size:14px;color:#374151;font-weight:700}
-  .lock-card input[type="password"]{width:100%;padding:12px;border:1px solid #e5e7eb;border-radius:10px;font-size:16px;text-align:center;margin:0 0 4px}
-  .lock-remember{display:flex;gap:8px;align-items:center;justify-content:center;margin:12px 0;font-size:13px;color:#374151}
-  .lock-remember input{width:auto;margin:0}
-  .lock-card .btn{width:100%}
-  .lock-err{color:#b91c1c;font-size:13px;font-weight:700;margin:10px 0 0}
 </style>
 </head>
 <body>
-<div id="lockScreen">
-  <div class="lock-card">
-    <h1>🗺️ 도쿄 가족여행 계획 앱</h1>
-    <p class="lock-sub">가족 비밀번호</p>
-    <input type="password" id="lockPwd" placeholder="비밀번호 입력" autocomplete="current-password">
-    <label class="lock-remember"><input type="checkbox" id="lockRemember" checked> 이 기기에서 기억하기</label>
-    <button class="btn" id="lockBtn" type="button">열기</button>
-    <p id="lockError" class="lock-err" hidden></p>
-  </div>
-</div>
 
 <header>
   <div>
     <h1>🗺️ 도쿄 가족여행 계획 앱</h1>
-    <p>숙소와 날짜별 방문지 · 오프라인 동작 · localStorage 저장</p>
+    <p>숙소와 날짜별 방문지</p>
   </div>
   <div class="hbtns">
     <button class="mode-btn on" id="viewBtn" type="button">보기</button>
@@ -364,7 +352,6 @@
       <button class="hbtn more-item" id="shareBtn" type="button">🔗 공유 링크 복사</button>
       <button class="hbtn more-item" id="undoBtn" type="button">↩ 되돌리기</button>
       <button class="hbtn more-item" id="printBtn" type="button">🖨 인쇄</button>
-      <button class="hbtn more-item" id="lockNowBtn" type="button">🔒 이 기기 잠그기</button>
     </div>
   </div>
 </header>
@@ -372,6 +359,10 @@
 <div id="banner" class="banner" style="display:none"></div>
 
 <main>
+  <div id="syncTop"><details class="card edit-sec" id="syncSec" open>
+    <summary>🔄 가족 동기화</summary>
+    <div class="card" id="syncBox"></div>
+  </details></div>
   <section class="card" id="weatherCard">
     <h2><span class="ico">🌡️</span> 날씨 <span class="tag" id="wxTag">예보</span></h2>
     <div class="wx-strip" id="wxStrip"></div>
@@ -380,6 +371,8 @@
 
   <section class="card" id="mapCard">
     <h2><span class="ico">🗺️</span> 도쿄 지도 <span class="tag" id="mapModeTag">보기</span></h2>
+    <div class="ms-bar"><input type="search" id="msInput" enterkeyhint="search" autocomplete="off" placeholder="장소 검색 (예: 산리오 퓨로랜드, 一蘭 渋谷)"><button class="btn" id="msBtn" type="button">🔍 찾기</button></div>
+    <div id="msResults"></div>
     <div class="map-tools">
       <button id="mapResetBtn" type="button">도쿄 전체</button>
       <button id="mapHotelBtn" type="button">숙소로</button>
@@ -518,7 +511,7 @@
         <input type="text" id="storageName" placeholder="아직 날짜 미정인 방문지 (예: 난바)">
         <button class="btn xs" id="storageAddBtn" type="button">보관함에 추가</button>
       </div>
-      <div class="hint">보관함의 장소는 지도에 회색으로 표시됩니다. 날짜를 지정할 때 날짜로 옮기면 일정으로 들어갑니다.</div>
+      <div class="hint">보관함의 장소는 지도에 보라색 핀으로 표시됩니다. 날짜를 지정할 때 날짜로 옮기면 일정으로 들어갑니다.</div>
     </div>
 
   </details>
@@ -531,11 +524,8 @@
     </div>
 
   </details>
-  <details class="card edit-sec" id="syncSec">
-    <summary>🔄 가족 동기화</summary>
-    <div class="card" id="syncBox"></div>
-  </details>
-    <p class="hint">※ 입력은 이 브라우저에 저장됩니다. [가족 동기화]를 연결하면 비공개 GitHub 저장소에도 저장됩니다. 한 번만 보여 주려면 [더보기] → 공유 링크를 복사하세요.</p>
+  <div id="syncEnd"></div>
+    <p class="hint">※ 일정은 이 기기와 가족의 비공개 GitHub 저장소에 저장됩니다. [더보기] → 공유 링크에는 숙소와 일정이 들어 있으니 아는 사람에게만 보내세요. 지도 검색어는 OpenStreetMap과 위키백과로 보냅니다.</p>
   </div>
 </main>
 
@@ -604,7 +594,8 @@
      "n": "시부야 파르코",
      "d": "쇼핑몰"
     }
-   ]
+   ],
+   "tags": []
   },
   {
    "name": "메이지 신궁",
@@ -626,7 +617,8 @@
      "n": "오모테산도",
      "d": "가로수 길과 상점가"
     }
-   ]
+   ],
+   "tags": []
   },
   {
    "name": "하라주쿠 다케시타 거리",
@@ -669,7 +661,8 @@
      "n": "도쿄도청 전망대",
      "d": "무료 전망대"
     }
-   ]
+   ],
+   "tags": []
   },
   {
    "name": "도쿄도청 전망대",
@@ -688,7 +681,8 @@
      "d": "고층 빌딩 거리"
     }
    ],
-   "info": "무료 전망대(45층). 사용자가 말한 '도쿄 시청 타워'가 이곳."
+   "info": "무료 전망대(45층). 사용자가 말한 '도쿄 시청 타워'가 이곳.",
+   "tags": []
   },
   {
    "name": "센소지",
@@ -710,7 +704,8 @@
      "n": "스미다 강변",
      "d": "스카이트리가 보이는 산책길"
     }
-   ]
+   ],
+   "tags": []
   },
   {
    "name": "도쿄 스카이트리",
@@ -728,7 +723,8 @@
      "n": "스미다 수족관",
      "d": "소라마치 안 수족관"
     }
-   ]
+   ],
+   "tags": []
   },
   {
    "name": "우에노 공원",
@@ -754,7 +750,8 @@
      "n": "아메요코",
      "d": "시장 골목"
     }
-   ]
+   ],
+   "tags": []
   },
   {
    "name": "아메요코",
@@ -768,7 +765,8 @@
      "n": "우에노 공원",
      "d": "박물관과 동물원"
     }
-   ]
+   ],
+   "tags": []
   },
   {
    "name": "도쿄역",
@@ -790,7 +788,8 @@
      "n": "황거 동쪽 정원",
      "d": "도보 약 10분"
     }
-   ]
+   ],
+   "tags": []
   },
   {
    "name": "황거 동쪽 정원",
@@ -808,7 +807,8 @@
      "n": "도쿄역",
      "d": "붉은 벽돌 역 건물"
     }
-   ]
+   ],
+   "tags": []
   },
   {
    "name": "긴자",
@@ -830,7 +830,8 @@
      "n": "쓰키지 장외시장",
      "d": "도보 약 15분"
     }
-   ]
+   ],
+   "tags": []
   },
   {
    "name": "쓰키지 장외시장",
@@ -848,7 +849,8 @@
      "n": "하마리큐 정원",
      "d": "바닷가 일본 정원"
     }
-   ]
+   ],
+   "tags": []
   },
   {
    "name": "도요스 시장",
@@ -866,7 +868,8 @@
      "n": "도요스 센캬쿠 반라이",
      "d": "시장 옆 식당가"
     }
-   ]
+   ],
+   "tags": []
   },
   {
    "name": "팀랩 플래닛",
@@ -884,7 +887,8 @@
      "n": "라라포트 도요스",
      "d": "쇼핑몰"
     }
-   ]
+   ],
+   "tags": []
   },
   {
    "name": "도쿄 타워",
@@ -902,7 +906,8 @@
      "n": "시바 공원",
      "d": "타워가 잘 보이는 공원"
     }
-   ]
+   ],
+   "tags": []
   },
   {
    "name": "롯폰기 힐스",
@@ -924,7 +929,8 @@
      "n": "도쿄 미드타운",
      "d": "쇼핑몰"
     }
-   ]
+   ],
+   "tags": []
   },
   {
    "name": "오다이바",
@@ -946,7 +952,8 @@
      "n": "후지TV 본사",
      "d": "공 모양 전망대"
     }
-   ]
+   ],
+   "tags": []
   },
   {
    "name": "아키하바라",
@@ -985,7 +992,8 @@
      "n": "포켓몬 센터 메가 도쿄",
      "d": "포켓몬 상점"
     }
-   ]
+   ],
+   "tags": []
   },
   {
    "name": "지브리 미술관",
@@ -999,7 +1007,8 @@
      "n": "이노카시라 공원",
      "d": "미술관 옆 호수 공원"
     }
-   ]
+   ],
+   "tags": []
   },
   {
    "name": "기치조지 이노카시라 공원",
@@ -1017,7 +1026,8 @@
      "n": "하모니카 골목",
      "d": "역 앞 작은 가게 골목"
     }
-   ]
+   ],
+   "tags": []
   },
   {
    "name": "도쿄 디즈니랜드",
@@ -1035,7 +1045,8 @@
      "n": "익스피어리",
      "d": "역 앞 쇼핑몰"
     }
-   ]
+   ],
+   "tags": []
   },
   {
    "name": "도쿄돔 시티",
@@ -1053,7 +1064,8 @@
      "n": "고이시카와 고라쿠엔",
      "d": "일본 정원"
     }
-   ]
+   ],
+   "tags": []
   },
   {
    "name": "요코하마 미나토미라이",
@@ -1075,7 +1087,8 @@
      "n": "요코하마 차이나타운",
      "d": "중화거리"
     }
-   ]
+   ],
+   "tags": []
   },
   {
    "name": "가마쿠라 대불",
@@ -1093,7 +1106,8 @@
      "n": "쓰루가오카 하치만궁",
      "d": "가마쿠라역 근처 신사"
     }
-   ]
+   ],
+   "tags": []
   },
   {
    "name": "미도리 스시 시부야점 (우메가오카 스시노 미도리)",
@@ -1460,8 +1474,7 @@
    "station": "이다바시역 / 고라쿠엔역",
    "line": "숙소에서 도보 약 5분",
    "tags": [
-    "정원",
-    "숙소 근처"
+    "정원"
    ],
    "info": "에도 시대 일본 정원. 연말연시 휴원 기간은 가기 전 확인.",
    "nearby": [
@@ -1764,206 +1777,6 @@
  ]
 }
 </script>
-<script id="trip-locked" type="application/json">{"v":1,"salt":"fmw7HAbltTqaH+KIGoZSMA==","iv":"l7layk5wyeMFyLyB","ct":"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"}</script>
-<script>
-/* ============ lock layer (2026-12-01 재생성) ============
-   잠금 화면·키 저장·boot·기기 잠그기·#e= 암호화 공유 링크를 제공한다.
-   make_template.py 가 index.html 에서 평문 숙소·기본값을 제거한 뒤
-   이 파일을 <script> 로 끼워 넣는다. index.html 은 그대로 두고 이 파일만 고친다.
-*/
-/* ============ crypto / lock ============ */
-const MEM_KEY_LS = "tokyo-trip-key";
-let currentKey = null;
-
-function b64ToBytes(b){ return Uint8Array.from(atob(b), c => c.charCodeAt(0)); }
-function bytesToB64(u){ let s = ""; for (let i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); }
-function encodeBase64UrlBytes(u8){
-  let s = ""; const CHUNK = 0x8000;
-  for (let i = 0; i < u8.length; i += CHUNK) s += String.fromCharCode.apply(null, u8.subarray(i, i + CHUNK));
-  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-function decodeBase64UrlBytes(b64url){
-  let b64 = b64url.replace(/-/g, "+").replace(/_/g, "/");
-  while (b64.length % 4) b64 += "=";
-  const bin = atob(b64);
-  const u = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-  return u;
-}
-async function deriveLockKey(password, salt){
-  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
-  return await crypto.subtle.deriveKey({ name: "PBKDF2", salt: salt, iterations: 600000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"]);
-}
-async function encryptObj(key, obj){
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, new TextEncoder().encode(JSON.stringify(obj)));
-  return { iv: bytesToB64(iv), ct: bytesToB64(new Uint8Array(ct)) };
-}
-async function decryptObj(key, ivB64, ctB64){
-  const iv = b64ToBytes(ivB64), ct = b64ToBytes(ctB64);
-  const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: iv }, key, ct);
-  return JSON.parse(new TextDecoder().decode(pt));
-}
-function tripLocked(){
-  try { return JSON.parse(document.getElementById("trip-locked").textContent || "{}"); }
-  catch(e){ return {}; }
-}
-async function tryDecryptLock(key){
-  const lock = tripLocked();
-  if (!lock || !lock.salt || !lock.iv || !lock.ct) return null;
-  try { return await decryptObj(key, lock.iv, lock.ct); } catch(e){ return null; }
-}
-async function startApp(key, payload){
-  currentKey = key;
-  HOTEL_DEFAULT = (payload && payload.hotel) || {};
-  APP_DEFAULTS = (payload && payload.defaults) || {};
-  const ls = document.getElementById("lockScreen");
-  if (ls) ls.classList.add("hidden");
-  await init();
-}
-async function boot(){
-  const memRaw = localStorage.getItem(MEM_KEY_LS);
-  if (memRaw){
-    try {
-      const key = await crypto.subtle.importKey("raw", b64ToBytes(memRaw), { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
-      const data = await tryDecryptLock(key);
-      if (data){ await startApp(key, data); return; }
-    } catch(e){}
-    try { localStorage.removeItem(MEM_KEY_LS); } catch(e2){}
-  }
-  const pwd = document.getElementById("lockPwd");
-  const btn = document.getElementById("lockBtn");
-  const err = document.getElementById("lockError");
-  const remember = document.getElementById("lockRemember");
-  pwd.focus();
-  async function tryUnlock(){
-    err.hidden = true;
-    const p = pwd.value;
-    if (!p) return;
-    const lock = tripLocked();
-    if (!lock.salt){ err.textContent = "잠겨 있던 자료가 없습니다."; err.hidden = false; return; }
-    const key = await deriveLockKey(p, b64ToBytes(lock.salt));
-    const data = await tryDecryptLock(key);
-    if (!data){
-      err.textContent = "비밀번호가 맞지 않습니다";
-      err.hidden = false;
-      pwd.select();
-      return;
-    }
-    if (remember.checked){
-      try {
-        const raw = await crypto.subtle.exportKey("raw", key);
-        localStorage.setItem(MEM_KEY_LS, bytesToB64(new Uint8Array(raw)));
-      } catch(e){}
-    } else {
-      try { localStorage.removeItem(MEM_KEY_LS); } catch(e){}
-    }
-    await startApp(key, data);
-  }
-  btn.addEventListener("click", tryUnlock);
-  pwd.addEventListener("keydown", e => { if (e.key === "Enter") tryUnlock(); });
-}
-
-/* ================= persistence / share ==================== */
-async function loadState(){
-  // #e= 암호화된 공유 링크
-  const me = location.hash.match(/#e=([A-Za-z0-9_-]+)/);
-  if (me && currentKey){
-    try {
-      const bin = decodeBase64UrlBytes(me[1]);
-      if (bin && bin.length > 12){
-        const iv = bin.slice(0, 12), ct = bin.slice(12);
-        const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: iv }, currentKey, ct);
-        const parsed = JSON.parse(new TextDecoder().decode(pt));
-        let payload = parsed, savedAt = null;
-        if (parsed && parsed.savedAt && parsed.state){ savedAt = parsed.savedAt; payload = parsed.state; }
-        else if (parsed && parsed.state){ payload = parsed.state; }
-        if (validateState(payload)){
-          state = Object.assign(DEFAULT_STATE(), payload);
-          state.storage = Array.isArray(payload.storage) ? payload.storage : [];
-          tripNotSaved = true;
-          await saveState();
-          history.replaceState(null, "", location.pathname);
-          if (savedAt){ showBanner(`이 링크는 ${formatSavedAt(savedAt)} 기준으로 만들어진 링크입니다. 현재 공유된 것은 더 최신일 수 있습니다.`); }
-          return true;
-        }
-      }
-    } catch(e){ /* fall through */ }
-  }
-  // #d= 구형 평문 공유 링크(받기만 지원)
-  const m = location.hash.match(/#d=([A-Za-z0-9_-]+)/);
-  if (m){
-    try {
-      const raw = decodeBase64Url(m[1]);
-      const parsed = JSON.parse(raw);
-      let payload = parsed, savedAt = null;
-      if (parsed && parsed.savedAt && parsed.state){ savedAt = parsed.savedAt; payload = parsed.state; }
-      else if (parsed && parsed.state){ payload = parsed.state; }
-      if (validateState(payload)){
-        state = Object.assign(DEFAULT_STATE(), payload);
-        state.storage = Array.isArray(payload.storage) ? payload.storage : [];
-        tripNotSaved = true;
-        await saveState();
-        history.replaceState(null, "", location.pathname);
-        if (savedAt){ showBanner(`이 링크는 ${formatSavedAt(savedAt)} 기준으로 만들어진 링크입니다. 현재 공유된 것은 더 최신일 수 있습니다.`); }
-        return true;
-      }
-    } catch(e){ /* fall through */ }
-  }
-  try {
-    const raw = localStorage.getItem(LS_KEY);
-    if (raw && currentKey){
-      const s = JSON.parse(raw);
-      if (s && s.iv && s.ct){
-        const obj = await decryptObj(currentKey, s.iv, s.ct);
-        if (validateState(obj)){ state = Object.assign(DEFAULT_STATE(), obj); state.storage = Array.isArray(obj.storage) ? obj.storage : []; return false; }
-      } else if (validateState(s)){
-        // 구형 평문 저장
-        state = Object.assign(DEFAULT_STATE(), s); state.storage = Array.isArray(s.storage) ? s.storage : [];
-        await saveState();
-        return false;
-      }
-    }
-  } catch(e){}
-  tripNotSaved = true;
-  state = DEFAULT_STATE();
-  await saveState();
-  return false;
-}
-async function saveState(){
-  if (!currentKey) return;
-  if (typeof syncOnSave === "function") syncOnSave();
-  try {
-    const enc = await encryptObj(currentKey, state);
-    localStorage.setItem(LS_KEY, JSON.stringify({ v: 1, iv: enc.iv, ct: enc.ct }));
-  } catch(e){}
-}
-async function buildShareLink(s, savedAt){
-  const payload = { savedAt: savedAt || new Date().toISOString(), state: s };
-  const enc = await encryptObj(currentKey, payload);
-  const ivB = b64ToBytes(enc.iv), ctB = b64ToBytes(enc.ct);
-  const bin = new Uint8Array(ivB.length + ctB.length);
-  bin.set(ivB, 0); bin.set(ctB, ivB.length);
-  return `${location.href.split("#")[0]}#e=${encodeBase64UrlBytes(bin)}`;
-}
-function encodeBase64Url(str){
-  const bytes = new TextEncoder().encode(str);
-  let bin = "";
-  const CHUNK = 0x8000;
-  for (let i = 0; i < bytes.length; i += CHUNK){
-    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK));
-  }
-  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-function decodeBase64Url(b64url){
-  let b64 = b64url.replace(/-/g, "+").replace(/_/g, "/");
-  while (b64.length % 4) b64 += "=";
-  const bin = atob(b64);
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return new TextDecoder().decode(bytes);
-}
-</script>
 <script>
 /* ================= data ==================== */
 const TRIP_DATA = (() => {
@@ -1972,8 +1785,6 @@ const TRIP_DATA = (() => {
 })();
 const PLACES = TRIP_DATA.places || [];
 const AIRPORT = TRIP_DATA.airport || {};
-let HOTEL_DEFAULT = {};
-let APP_DEFAULTS = {};
 
 const DAY_COLORS = ["#f97316","#2563eb","#7c3aed","#0d9488","#db2777","#0891b2","#b45309","#65a30d"];
 const LS_KEY = "tokyo-trip-planner-v3"; // 12-01: 여행 날짜 기본값을 넣으며 v2(시험 자료)를 버림
@@ -1981,33 +1792,21 @@ const WX_KEY = "tokyo-trip-weather-v1";
 const WX_TTL_MS = 3 * 60 * 60 * 1000;
 
 /* ================= state ==================== */
-function defaultHotel(){
-  const h = HOTEL_DEFAULT || {};
-  return {
-    name: h.name || "",
-    addrEn: h.address || "",
-    addrJa: h.address_ja || "",
-    tel: h.tel || "",
-    station: h.station || "",
-    checkin: "", checkout: "",
-    lat: (h.lat != null ? String(h.lat) : ""),
-    lon: (h.lon != null ? String(h.lon) : ""),
-  };
+/* 이 파일은 공개된다. 숙소·날짜는 여기에 적지 않고 비공개 저장소의 trip.json 에만 둔다 */
+const DEFAULT_STATE = () => ({
+  arrDate: "", arrTime: "", arrFlight: "", arrTerminal: "T1",
+  depDate: "", depTime: "", depFlight: "", depTerminal: "T1",
+  airportTravelMin: "100",
+  party: 3,
+  hotel: { name: "", addrEn: "", addrJa: "", tel: "", station: "", checkin: "", checkout: "", lat: "", lon: "" },
+  days: [{ date: "", note: "", places: [] }],
+  storage: [],
+});
+/* Google 지도에서 숙소를 찾을 말: 이름의 괄호 안 영문 → 일본어 주소 → 이름 */
+function hotelQuery(){
+  const h = state.hotel, m = String(h.name || "").match(/\(([\x20-\x7e]+)\)/);
+  return (m && m[1]) || h.addrJa || h.addrEn || h.name || "숙소";
 }
-const DEFAULT_STATE = () => {
-  const d = APP_DEFAULTS || {};
-  const arrDate = d.arrDate || "";
-  const depDate = d.depDate || "";
-  return {
-    arrDate: arrDate, arrTime: d.arrTime || "", arrFlight: d.arrFlight || "", arrTerminal: d.arrTerminal || "T1",
-    depDate: depDate, depTime: d.depTime || "", depFlight: d.depFlight || "", depTerminal: d.depTerminal || "T1",
-    airportTravelMin: (d.airportTravelMin != null ? String(d.airportTravelMin) : "100"),
-    party: (typeof d.party === "number" ? d.party : 3),
-    hotel: Object.assign(defaultHotel(), { checkin: arrDate, checkout: depDate }),
-    days: Array.isArray(d.days) ? d.days : [],
-    storage: Array.isArray(d.storage) ? d.storage : [],
-  };
-};
 
 let state = null;
 let undoStack = [];
@@ -2052,14 +1851,15 @@ function pseudoFound(p, name){
   if (!p) return null;
   const lat = parseFloat(p.lat), lon = parseFloat(p.lon);
   if (isNaN(lat) || isNaN(lon)) return null;
-  return { name: String(name || p.name || "").trim() || "Google 지도 장소", ja: "", station: "", line: "", info: "", tags: [], nearby: [], lat, lon, q: null, gmap: p.gmap || null, memo: p.note || "" };
+  return { name: String(name || p.name || "").trim() || "Google 지도 장소", ja: p.ja || "", station: "", line: "", info: "", tags: [], nearby: [], lat, lon, q: null, pin: true, gmap: p.gmap || null, memo: p.note || "" };
 }
 function lookupPlace(p, name){
   const n = String(name || (p && p.name) || "").trim();
   if (!n) return null;
-  const found = findPlace(n);
-  if (found) return found;
-  return pseudoFound(p, n);
+  // 직접 남긴 핀은 좌표가 우선이다. 이름이 비슷한 다른 장소로 바꾸지 않는다
+  const found = findPlace(n), own = pseudoFound(p, n);
+  if (own && !(found && (normalizeStr(found.name) === normalizeStr(n) || normalizeStr(found.ja) === normalizeStr(n)))) return own;
+  return found || own;
 }
 function findPlace(name){
   const target = normalizeStr(name);
@@ -2094,7 +1894,65 @@ function removeSameNameFromStorage(name){
   state.storage = (state.storage || []).filter(s => normalizeStr(s.name) !== target);
 }
 
-/* persistence / share 는 lock-layer.js 가 제공한다 */
+/* ================= persistence / share ==================== */
+function loadState(){
+  const m = location.hash.match(/#d=([A-Za-z0-9_-]+)/);
+  if (m){
+    try {
+      const raw = decodeBase64Url(m[1]);
+      const parsed = JSON.parse(raw);
+      let payload = parsed, savedAt = null;
+      if (parsed && parsed.savedAt && parsed.state){ savedAt = parsed.savedAt; payload = parsed.state; }
+      else if (parsed && parsed.state){ payload = parsed.state; }
+      if (validateState(payload)){
+        state = Object.assign(DEFAULT_STATE(), payload);
+        state.storage = Array.isArray(payload.storage) ? payload.storage : [];
+        tripNotSaved = true;
+        saveState();
+        history.replaceState(null, "", location.pathname);
+        if (savedAt){ showBanner(`이 링크는 ${formatSavedAt(savedAt)} 기준으로 만들어진 링크입니다. 현재 공유된 것은 더 최신일 수 있습니다.`); }
+        return true;
+      }
+    } catch(e){ /* fall through */ }
+  }
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw){
+      const s = JSON.parse(raw);
+      if (validateState(s)){ state = Object.assign(DEFAULT_STATE(), s); state.storage = Array.isArray(s.storage) ? s.storage : []; return false; }
+    }
+  } catch(e){}
+  tripNotSaved = true;
+  state = DEFAULT_STATE();
+  saveState();
+  return false;
+}
+function saveState(){
+  if (typeof syncOnSave === "function") syncOnSave();
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e){}
+}
+function buildShareLink(s, savedAt){
+  const payload = { savedAt: savedAt || new Date().toISOString(), state: s };
+  return `${location.href.split("#")[0]}#d=${encodeBase64Url(JSON.stringify(payload))}`;
+}
+function encodeBase64Url(str){
+  const bytes = new TextEncoder().encode(str);
+  let bin = "";
+  const CHUNK = 0x8000;
+  for (let i = 0; i < bytes.length; i += CHUNK){
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK));
+  }
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function decodeBase64Url(b64url){
+  let b64 = b64url.replace(/-/g, "+").replace(/_/g, "/");
+  while (b64.length % 4) b64 += "=";
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
 function pushUndo(snapshot){
   undoStack.push(snapshot ? snapshot : copyState(state));
   if (undoStack.length > 10) undoStack.shift();
@@ -2154,6 +2012,7 @@ function airportCoords(termKey){
 }
 function destQueryFor(found, fallbackName){
   if (found){
+    if (found.pin) return `${found.lat},${found.lon}`; // 길찾기는 좌표가 가장 정확하다
     if (found.gmap) return [found.name, found.memo].filter(s => String(s || "").trim()).join(" ").trim() || fallbackName;
     return found.q || found.ja || fallbackName;
   }
@@ -2170,12 +2029,15 @@ function directionsUrl(origin, dest){
   return `https://www.google.com/maps/dir/?${params.toString()}`;
 }
 function mapsSearchUrl(found, fallbackName){
-  const q = destQueryFor(found, fallbackName);
+  const q = found && found.pin ? (found.ja || found.name) + " Tokyo" : destQueryFor(found, fallbackName);
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+}
+function popupDir(found, name){
+  return `<a href="${escapeHtml(directionsUrl(null, { name, q: destQueryFor(found, name) }))}" target="_blank" rel="noopener">🚇 지금 위치에서 가는 길</a><br>`;
 }
 function hotelDest(found){
   const h = state.hotel;
-  const q = (HOTEL_DEFAULT && HOTEL_DEFAULT.q) || h.name;
+  const q = hotelQuery();
   return { name: h.name || "숙소", q: q };
 }
 
@@ -2207,7 +2069,7 @@ function addHotelMarker(){
     html:"<span style='display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#0e7490;color:#fff;font-size:17px;font-weight:800;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)'>⌂</span>",
     iconSize:[34,34], iconAnchor:[17,17]});
   hotelMarker = L.marker([hc.lat, hc.lon], {icon}).addTo(map);
-  const q = (HOTEL_DEFAULT && HOTEL_DEFAULT.q) || h.name || "숙소";
+  const q = hotelQuery();
   hotelMarker.bindPopup(`<b>${escapeHtml(h.name || "숙소")}</b><br>${escapeHtml(h.addrEn || "")}<br><a href="${escapeHtml(mapsSearchUrl(null, q))}" target="_blank" rel="noopener">🔗 Google 지도에서 열기</a>`);
   return hotelMarker;
 }
@@ -2245,7 +2107,7 @@ function addPlaceMarkers(){
     const popupHref = (it.found && it.found.gmap) ? it.found.gmap : mapsSearchUrl(it.found, it.name);
     const memo = String(s.note || "").trim();
     const dayBtns = state.days.map((d, di) => `<button type="button" class="btn xs" style="margin:2px" data-store-day="${di}" data-store-idx="${si}">Day ${di+1}${d.date ? " (" + Number(d.date.slice(8)) + "일)" : ""}</button>`).join("");
-    m.bindPopup(`<b>🗓️ 미정 · ${escapeHtml(it.found ? it.found.name : it.name)}</b>${memo ? "<br><span style='font-size:12px'>메모: " + escapeHtml(memo) + "</span>" : ""}<br><div style="margin-top:6px">일정에 넣기:<br>${dayBtns}</div><a href="${escapeHtml(popupHref)}" target="_blank" rel="noopener">🔗 Google 지도에서 열기</a>`);
+    m.bindPopup(`<b>🗓️ 미정 · ${escapeHtml(it.found ? it.found.name : it.name)}</b>${memo ? "<br><span style='font-size:12px'>메모: " + escapeHtml(memo) + "</span>" : ""}<br><div style="margin-top:6px">일정에 넣기:<br>${dayBtns}<button type="button" class="btn xs danger" style="margin:2px" data-store-del="${si}">핀 지우기</button></div>${popupDir(it.found, it.name)}<a href="${escapeHtml(popupHref)}" target="_blank" rel="noopener">🔗 Google 지도에서 열기</a>`);
     placeMarkers.push(m);
     return;
   }
@@ -2255,7 +2117,7 @@ function addPlaceMarkers(){
   const m = L.marker([it.found.lat, it.found.lon], {icon}).addTo(map);
   const station = it.found ? it.found.station : "";
   const popupHref = (it.found && it.found.gmap) ? it.found.gmap : mapsSearchUrl(it.found, it.name);
-  m.bindPopup(`<b>Day ${it.dayIndex + 1} · ${escapeHtml(it.found ? it.found.name : it.name)}</b>${station ? "<br>가까운 역: " + escapeHtml(station) : ""}<br><a href="${escapeHtml(popupHref)}" target="_blank" rel="noopener">🔗 Google 지도에서 열기</a>`);
+  m.bindPopup(`<b>Day ${it.dayIndex + 1} · ${escapeHtml(it.found ? it.found.name : it.name)}</b>${station ? "<br>가까운 역: " + escapeHtml(station) : ""}<br>${popupDir(it.found, it.name)}<a href="${escapeHtml(popupHref)}" target="_blank" rel="noopener">🔗 Google 지도에서 열기</a>`);
   placeMarkers.push(m);
   });
   if(hc){
@@ -2313,7 +2175,7 @@ function addCandidatePins(){
       + `${p.station ? "<br>가까운 역: " + escapeHtml(p.station) : ""}`
       + `${p.info ? "<br><span style='font-size:12px'>" + escapeHtml(p.info) + "</span>" : ""}`
       + `<div style="margin-top:6px">일정에 넣기:<br>${dayBtns}<button type="button" class="btn xs ghost" style="margin:2px" data-pin-storage="${i}">보관함</button></div>`
-      + `<a href="${escapeHtml(mapsSearchUrl(p, p.name))}" target="_blank" rel="noopener">🔗 Google 지도에서 열기</a>`);
+      + popupDir(p, p.name) + `<a href="${escapeHtml(mapsSearchUrl(p, p.name))}" target="_blank" rel="noopener">🔗 Google 지도에서 열기</a>`);
     placeMarkers.push(m);
   });
 }
@@ -2432,6 +2294,163 @@ document.addEventListener("fullscreenchange", () => {
     if (map) setTimeout(()=>map.invalidateSize(), 120);
   }
 });
+
+/* ================= 13차: 지도 검색과 핀 (Claude, 2026-12-12) ==================== */
+/* 검색 순서: 앱의 장소 자료 → 한국어 위키백과(관광지·역) → OpenStreetMap Nominatim(가게·일본어 이름). 열쇠 필요 없음 */
+const SEARCH_BOX = { w: 138.6, s: 34.9, e: 140.95, n: 36.9 }; // 도쿄 근교
+let msResults = [], msMarkers = [], msSeq = 0, msGoogle = "";
+const msInBox = (lat, lon) => lat > SEARCH_BOX.s && lat < SEARCH_BOX.n && lon > SEARCH_BOX.w && lon < SEARCH_BOX.e;
+
+async function msJson(url){
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 10000);
+  try { const r = await fetch(url, { signal: c.signal }); if (!r.ok) throw new Error(r.status); return await r.json(); }
+  finally { clearTimeout(t); }
+}
+async function msWiki(q){
+  const j = await msJson("https://ko.wikipedia.org/w/api.php?" + new URLSearchParams({ action: "query", format: "json", formatversion: 2, origin: "*", generator: "search", gsrsearch: q, gsrlimit: 10, prop: "coordinates|langlinks", lllang: "ja", lllimit: "max", colimit: "max" }));
+  return ((j.query && j.query.pages) || []).filter(p => p.coordinates && msInBox(p.coordinates[0].lat, p.coordinates[0].lon))
+    .sort((a, b) => a.index - b.index).slice(0, 4)
+    .map(p => ({ name: p.title, ja: p.langlinks ? p.langlinks[0].title : "", addr: "", lat: p.coordinates[0].lat, lon: p.coordinates[0].lon }));
+}
+async function msOsm(q){
+  const j = await msJson("https://nominatim.openstreetmap.org/search?" + new URLSearchParams({ q, format: "jsonv2", limit: 8, namedetails: 1, "accept-language": "ko,ja,en", bounded: 1, viewbox: [SEARCH_BOX.w, SEARCH_BOX.n, SEARCH_BOX.e, SEARCH_BOX.s].join(",") }));
+  return j.map(x => {
+    const ja = (x.namedetails && x.namedetails.name) || "", name = x.name || ja || String(x.display_name).split(",")[0];
+    const addr = String(x.display_name).split(",").map(s => s.trim()).filter(s => s && s !== name && s !== "일본" && !/^\d{3}-\d{4}$/.test(s)).slice(0, 4).join(", ");
+    return { name, ja: ja !== name ? ja : "", addr, lat: Number(x.lat), lon: Number(x.lon) };
+  });
+}
+function msLocal(q){
+  const t = normalizeStr(q);
+  if (t.length < 2) return [];
+  return PLACES.filter(p => p.lat != null && (normalizeStr(p.name).includes(t) || normalizeStr(p.ja).includes(t))).slice(0, 5)
+    .map(p => ({ name: p.name, ja: p.ja || "", addr: p.station ? "가까운 역: " + p.station : "", lat: p.lat, lon: p.lon, own: true }));
+}
+function msClear(){
+  msMarkers.forEach(m => { if (map) map.removeLayer(m); });
+  msMarkers = []; msResults = [];
+}
+function msPopup(i){
+  const r = msResults[i];
+  const days = state.days.map((d, di) => `<button type="button" class="btn xs" style="margin:2px" data-ms-day="${di}" data-ms-i="${i}">Day ${di + 1}${d.date ? " (" + Number(d.date.slice(8)) + "일)" : ""}</button>`).join("");
+  const dir = directionsUrl(null, { name: r.name, q: `${r.lat},${r.lon}` });
+  return `<label style="margin:0;font-size:12px">이름</label><input type="text" id="msName" value="${escapeHtml(r.name)}" placeholder="이 곳의 이름" style="font-size:16px;padding:6px 8px">
+    ${r.ja ? `<div style="color:#6b7280">${escapeHtml(r.ja)}</div>` : ""}${r.addr ? `<div style="font-size:12px">${escapeHtml(r.addr)}</div>` : ""}
+    <div style="margin-top:6px"><button type="button" class="btn xs" style="margin:2px;background:#9333ea" data-ms-keep="${i}">📌 핀 남기기 (보관함)</button><br>일정에 넣기:<br>${days}</div>
+    <a href="${escapeHtml(dir)}" target="_blank" rel="noopener">🚇 지금 위치에서 가는 길</a>`;
+}
+function msShow(list, fit){
+  msClear();
+  msResults = list;
+  if (!map) return;
+  list.forEach((r, i) => {
+    const icon = L.divIcon({ className: "search-marker", iconSize: [30, 30], iconAnchor: [15, 15],
+      html: `<span style="display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:#dc2626;color:#fff;font-size:14px;font-weight:800;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.5)">${list.length > 1 ? i + 1 : "?"}</span>` });
+    const m = L.marker([r.lat, r.lon], { icon, zIndexOffset: 2000 }).addTo(map);
+    m.bindPopup(() => msPopup(i), { minWidth: 200, maxWidth: 215, autoPanPaddingTopLeft: [48, 12], autoPanPaddingBottomRight: [12, 12] });
+    msMarkers.push(m);
+  });
+  if (fit && list.length === 1) map.setView([list[0].lat, list[0].lon], 15);
+  else if (fit && list.length) map.fitBounds(L.latLngBounds(list.map(r => [r.lat, r.lon])), { padding: [40, 40], maxZoom: 15 });
+}
+function msList(html){ document.getElementById("msResults").innerHTML = html; }
+async function msSearch(){
+  const inp = document.getElementById("msInput"), raw = inp.value.trim();
+  if (!raw) return;
+  const me = ++msSeq, g = parseGooglePaste(raw);
+  const q = (g ? g.name : raw).slice(0, 120);
+  msGoogle = g ? g.gmap : "";
+  inp.blur();
+  msList(`<div class="hint">찾는 중…</div>`);
+  if (g && g.lat != null){
+    msShow([{ name: g.name, ja: "", addr: "", lat: g.lat, lon: g.lon }], true);
+    msRender(q, false);
+    if (msMarkers[0]) msMarkers[0].openPopup();
+    return;
+  }
+  const got = await Promise.allSettled([msWiki(q), msOsm(q)]);
+  if (me !== msSeq) return;
+  if (got[0].status === "fulfilled"){
+    // 위키백과는 본문만 스친 곳도 준다. 이름에 검색어가 든 곳만 쓰고, 없으면 첫 곳만 남긴다
+    const words = q.split(/\s+/).map(normalizeStr).filter(t => t.length > 1), all = normalizeStr(q);
+    const hit = got[0].value.filter(r => [normalizeStr(r.name), normalizeStr(r.ja)].some(n => n && (n.includes(all) || all.includes(n) || (words.length > 1 && words.every(t => n.includes(t))))));
+    got[0].value = hit.length || g ? hit : got[0].value.slice(0, 1);
+  }
+  const list = [];
+  [msLocal(q), ...got.map(x => x.status === "fulfilled" ? x.value : [])].flat().forEach(r => {
+    if (!(isFinite(r.lat) && isFinite(r.lon))) return;
+    const same = list.some(x => kmBetween(x, r) < 0.7 && [normalizeStr(r.name), normalizeStr(r.ja)].some(n => n && (n === normalizeStr(x.name) || n === normalizeStr(x.ja))));
+    if (!same && list.length < 8) list.push(r);
+  });
+  msShow(list, true);
+  msRender(q, got.every(x => x.status === "rejected"));
+}
+function msRender(q, offline){
+  const google = `<a class="v-dir small" href="${escapeHtml("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(/도쿄|tokyo|東京/i.test(q) ? q : q + " 도쿄"))}" target="_blank" rel="noopener">🔗 Google 지도에서 찾기</a>`;
+  const rows = msResults.map((r, i) => `<button type="button" class="ms-row" data-ms-go="${i}"><b>${i + 1}. ${escapeHtml(r.name)}</b>${r.ja ? ` <span>${escapeHtml(r.ja)}</span>` : ""}${r.addr ? `<small>${escapeHtml(r.addr)}</small>` : ""}</button>`).join("");
+  msList((rows ? `<div class="ms-rows">${rows}</div>` : `<div class="hint">${offline ? "인터넷에 연결되지 않아 찾지 못했습니다." : "찾지 못했습니다. 일본어나 영어 이름으로 다시 찾거나 Google 지도에서 찾아 주소를 붙여 넣으세요."}</div>`)
+    + `<div class="ms-foot">${google}${msGoogle && !(msResults[0] && msResults.length === 1 && msResults[0].name === q) ? `<button type="button" class="btn xs" data-ms-nopin="${escapeHtml(q)}">핀 없이 보관함에 넣기</button>` : ""}<button type="button" class="btn ghost xs" data-ms-close>검색 지우기</button></div>`
+    + `<div class="hint">원하는 곳이 없으면 Google 지도에서 [공유] → 링크를 복사해 검색 칸에 붙여 넣거나, 지도를 길게 눌러 핀을 남기세요.</div>`);
+}
+function msAdd(i, di){
+  const r = msResults[i]; if (!r) return;
+  const inp = document.getElementById("msName");
+  const name = ((inp && inp.value) || r.name).trim();
+  if (!name){ if (inp) inp.focus(); showToast("이름을 적어 주세요"); return; }
+  const p = { time: "", name, note: "" };
+  if (!(r.own && name === r.name)){
+    p.lat = r.lat; p.lon = r.lon;
+    if (r.ja) p.ja = r.ja;
+    if (msGoogle) p.gmap = msGoogle;
+  }
+  if (map) map.closePopup();
+  const full = document.getElementById("map").classList.contains("fullscreen");
+  msClose();
+  mutate(() => {
+    removeSameNameFromStorage(name);
+    (di == null ? state.storage : state.days[di].places).push(p);
+  }, { toast: di == null ? `"${name}" 핀을 남겼습니다 (보관함)` : `Day ${di + 1}에 "${name}" 추가` });
+  if (di == null && !showStoragePins){ showStoragePins = true; localStorage.setItem("tokyo-trip-storage-pins", "1"); renderMap(); }
+  if (map && !full) map.setView([r.lat, r.lon], Math.max(map.getZoom(), 14));
+}
+function msClose(){
+  msSeq++; msClear(); msGoogle = "";
+  document.getElementById("msInput").value = ""; msList("");
+}
+function msBindMap(){
+  if (!map) return;
+  map.on("contextmenu", e => {   // 휴대폰에서는 길게 누르기
+    msSeq++; msGoogle = "";
+    msList("");
+    msShow([{ name: "", ja: "", addr: "지도에서 고른 곳", lat: Number(e.latlng.lat.toFixed(6)), lon: Number(e.latlng.lng.toFixed(6)) }], false);
+    msMarkers[0].openPopup();
+  });
+}
+document.addEventListener("click", e => {
+  const t = e.target.closest("#msBtn,[data-ms-go],[data-ms-keep],[data-ms-day],[data-ms-close],[data-ms-nopin],[data-store-del]");
+  if (!t) return;
+  const d = t.dataset;
+  if (t.id === "msBtn") msSearch();
+  else if (d.msGo !== undefined){
+    const r = msResults[Number(d.msGo)], m = msMarkers[Number(d.msGo)];
+    if (map && m){ map.setView([r.lat, r.lon], 16, { animate: false }); m.openPopup(); document.getElementById("map").scrollIntoView({ behavior: "smooth", block: "center" }); }
+  }
+  else if (d.msKeep !== undefined) msAdd(Number(d.msKeep), null);
+  else if (d.msDay !== undefined) msAdd(Number(d.msI), Number(d.msDay));
+  else if (d.msClose !== undefined) msClose();
+  else if (d.msNopin !== undefined){
+    const p = { time: "", name: d.msNopin, note: "", gmap: msGoogle };
+    msClose();
+    mutate(() => { removeSameNameFromStorage(p.name); state.storage.push(p); }, { toast: `"${p.name}" 보관함에 넣었습니다` });
+  }
+  else if (d.storeDel !== undefined){
+    const i = Number(d.storeDel), s = state.storage[i];
+    if (!s || !confirm(`"${s.name}" 핀을 지울까요?`)) return;
+    if (map) map.closePopup();
+    mutate(() => { state.storage.splice(i, 1); }, { toast: `"${s.name}" 지움` });
+  }
+});
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "msInput" && !e.isComposing) msSearch(); });
 
 /* ================= weather ==================== */
 let wxCache = null;
@@ -2582,7 +2601,7 @@ function renderNextDestination(){
   el.style.display = "block";
   document.getElementById("nextDestName").textContent = next.found ? next.found.name : next.name;
   document.getElementById("nextDestMeta").textContent = next.time
-    ? `${next.time} 예정 · ${next.found ? "가까운 역: " + next.found.station : ""}`
+    ? `${next.time} 예정 · ${next.found && next.found.station ? "가까운 역: " + next.found.station : ""}`
     : "시간 미정 · 순서대로";
   const q = destQueryFor(next.found, next.name);
   document.getElementById("nextDestLink").href = directionsUrl(null, { name: next.name, q: q, ja: next.found ? next.found.ja : undefined });
@@ -2634,7 +2653,7 @@ function renderHotel(){
   }
   const el = document.getElementById("attractions");
   const meta = document.getElementById("attractMeta");
-  const list = (HOTEL_DEFAULT && HOTEL_DEFAULT.nearby) || [];
+  const list = h.nearby || [];
   if (!list.length){
     el.innerHTML = `<div class='empty'>검증된 숙소 근처 명소 정보가 없습니다.</div>`;
     if (meta) meta.textContent = "";
@@ -2832,7 +2851,7 @@ function renderStorage(){
     return `<div class="place-row" style="grid-template-columns:1fr auto">
       <div>
         <strong>${escapeHtml(name)}</strong>
-        ${found ? `<div class="hint">가까운 역: ${escapeHtml(found.station)}</div>` : "<div class='hint'>위치 정보 없음 (지도에 표시 안 됨)</div>"}
+        ${found ? (found.station ? `<div class="hint">가까운 역: ${escapeHtml(found.station)}</div>` : "") : "<div class='hint'>위치 정보 없음 (지도에 표시 안 됨)</div>"}
         ${s.note ? `<div class="hint">메모: ${escapeHtml(s.note)}</div>` : ""}
       </div>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
@@ -2856,7 +2875,7 @@ function renderHotelCardModal(){
   const mTel = document.getElementById("mTel");
   mTel.href = tel ? `tel:${tel}` : "#";
   mTel.style.display = tel ? "inline-flex" : "none";
-  const q = (HOTEL_DEFAULT && HOTEL_DEFAULT.q) || h.name || "숙소";
+  const q = hotelQuery();
   document.getElementById("mMap").href = mapsSearchUrl(null, q);
   document.getElementById("mReturn").href = directionsUrl(null, { name: h.name, q: q });
 }
@@ -3586,9 +3605,8 @@ function bindEvents(){
   document.getElementById("editBtn").addEventListener("click", () => setMode(true));
   document.getElementById("shareBtn").addEventListener("click", async () => {
     const savedAt = new Date().toISOString();
-    let link = null;
-    try { link = await buildShareLink(state, savedAt); } catch(e){ link = null; }
-    if (!link){ showBanner("링크를 만들 수 없습니다."); return; }
+    const payload = { savedAt, state: state };
+    const link = `${location.href.split("#")[0]}#d=${encodeBase64Url(JSON.stringify(payload))}`;
     history.replaceState(null, "", location.pathname);
     let ok = false;
     try {
@@ -3622,11 +3640,6 @@ function bindEvents(){
   }
   document.getElementById("undoBtn").addEventListener("click", () => undo());
   document.getElementById("printBtn").addEventListener("click", () => window.print());
-  const lockNowBtn = document.getElementById("lockNowBtn");
-  if (lockNowBtn) lockNowBtn.addEventListener("click", () => {
-    try { localStorage.removeItem(MEM_KEY_LS); localStorage.removeItem(LS_KEY); } catch(e){}
-    location.reload();
-  });
   document.getElementById("hotelBtn").addEventListener("click", openHotelModal);
   const moreBtn = document.getElementById("moreBtn");
   const moreMenu = document.getElementById("moreMenu");
@@ -3638,7 +3651,7 @@ function bindEvents(){
     document.addEventListener("click", e => {
       if (!moreMenu.contains(e.target) && e.target !== moreBtn) moreMenu.classList.remove("open");
     });
-    ["shareBtn","undoBtn","printBtn","lockNowBtn"].forEach(id => {
+    ["shareBtn","undoBtn","printBtn"].forEach(id => {
       const b = document.getElementById(id);
       if (b) b.addEventListener("click", () => moreMenu.classList.remove("open"));
     });
@@ -4021,21 +4034,18 @@ let tripNotSaved = false;   // loadState가 저장된 일정이 아닌 것(기�
 class SyncError extends Error { constructor(kind){ super(kind); this.kind = kind; } }
 const syncSame = (a, b) => syncKey(a) === syncKey(b);
 
-async function syncRead(key){
-  try {
-    const o = JSON.parse(localStorage.getItem(key) || "null");
-    if (!o) return null;
-    if (o.iv && o.ct) return (typeof currentKey !== "undefined" && currentKey) ? await decryptObj(currentKey, o.iv, o.ct) : null;
-    return o;
-  } catch(e){ return null; }
+function syncRead(key){
+  try { return JSON.parse(localStorage.getItem(key) || "null"); } catch(e){ return null; }
 }
-async function syncWrite(key, obj){
-  try {
-    let o = obj;
-    if (typeof currentKey !== "undefined" && currentKey){ const enc = await encryptObj(currentKey, obj); o = { v: 1, iv: enc.iv, ct: enc.ct }; }
-    if (key === SYNC_LS && obj !== sync) return; // 쓰는 사이 연결을 끊었거나 바꿈
-    localStorage.setItem(key, JSON.stringify(o));
-  } catch(e){}
+function syncWrite(key, obj){
+  if (key === SYNC_LS && obj !== sync) return; // 그 사이 연결을 끊었거나 바꿈
+  try { localStorage.setItem(key, JSON.stringify(obj)); } catch(e){}
+}
+/* 연결 전에는 토큰 칸을 맨 위에 보여 준다 */
+function syncPlace(){
+  const sec = document.getElementById("syncSec"), top = document.getElementById("syncTop"), end = document.getElementById("syncEnd");
+  const to = sync ? end : top;
+  if (sec.parentNode !== to){ to.appendChild(sec); sec.open = !sync; }
 }
 
 async function syncFetch(token, path, opt){
@@ -4206,6 +4216,7 @@ async function syncConnect(){
     const got = await syncGet(token);
     syncStop = ""; syncRest = 0;
     if (sync && sync.base){ sync = Object.assign({}, sync, { token }); await syncWrite(SYNC_LS, sync); syncShow("맞추는 중"); syncPanel(); syncRun(); return; } // 새 토큰으로 바꾸기만
+    if (got && !state.storage.length && !state.days.some(d => d.places.length) && !state.hotel.name){ await syncBegin(token, null); return; } // 빈 앱이면 묻지 않고 받는다
     if (got){ syncPending = { token, got }; syncPanel(); return; }
     await syncBegin(token, null);
   } catch(e){
@@ -4229,6 +4240,7 @@ function syncShow(text){
   if (at) at.textContent = text;
 }
 function syncPanel(msg){
+  syncPlace();
   const box = document.getElementById("syncBox");
   const err = msg ? `<p style="color:#b91c1c;font-weight:700;font-size:14px">${escapeHtml(msg)}</p>` : "";
   const form = `<div class="row2"><input type="password" id="syncToken" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="GitHub 토큰 (github_pat_…)"><button class="btn xs" id="syncConnectBtn" type="button">연결</button></div>`;
@@ -4242,7 +4254,7 @@ function syncPanel(msg){
       ${syncStop === "auth" ? form : ""}
       <p class="hint">고친 일정은 몇 초 뒤 올라가고, 앱이 켜져 있으면 30초마다 새 일정을 받습니다.</p>`;
   } else {
-    box.innerHTML = `${err}<p>두 휴대폰에 같은 토큰을 넣으면 일정이 자동으로 맞춰집니다.</p>${form}
+    box.innerHTML = `${err}<p><b>가족 토큰</b>을 한 번 넣으면 숙소와 일정이 나타나고, 가족 휴대폰끼리 자동으로 맞춰집니다.</p>${form}
       <p class="hint">토큰은 이 기기에만 저장되고 GitHub에만 보냅니다. 일정은 비공개 저장소에 저장됩니다.</p>`;
   }
   if (msg) document.getElementById("syncSec").open = true;
@@ -4312,12 +4324,33 @@ document.addEventListener("click", e => {
   const c = e.target.closest("[data-paste-cancel]");
   if (c){ pendingPaste = null; renderView(); return; }
 });
+/* 12-12까지 쓰던 잠금판의 저장 자료를 한 번 풀어 옮긴다. 비밀번호와 토큰을 다시 묻지 않게 */
+async function migrateLocked(){
+  let box = null;
+  try { box = JSON.parse(localStorage.getItem(LS_KEY) || "null"); } catch(e){}
+  const raw = localStorage.getItem("tokyo-trip-key");
+  if (!raw && !(box && box.ct)) return;
+  const bytes = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
+  let key = null;
+  try { key = await crypto.subtle.importKey("raw", bytes(raw), { name: "AES-GCM" }, false, ["decrypt"]); } catch(e){}
+  for (const k of [LS_KEY, SYNC_LS, SYNC_BACKUP_LS]){
+    try {
+      const o = JSON.parse(localStorage.getItem(k) || "null");
+      if (!o || !o.ct) continue;
+      try { localStorage.setItem(k, new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes(o.iv) }, key, bytes(o.ct)))); }
+      catch(e){ localStorage.removeItem(k); }
+    } catch(e){}
+  }
+  localStorage.removeItem("tokyo-trip-key");
+}
 async function init(){
-  await loadState();
+  await migrateLocked();
+  loadState();
   const firstNonEmpty = state.days.findIndex(d => d.places && d.places.some(p => String(p.name||"").trim()));
   activeDay = firstNonEmpty >= 0 ? firstNonEmpty : 0;
   fillFromState();
   initMap();
+  msBindMap();
   bindEvents();
   setMode(false);
   fitPending = true;
@@ -4326,9 +4359,9 @@ async function init(){
   syncStart();
 }
 if(document.readyState === "loading"){
-  document.addEventListener("DOMContentLoaded", () => boot());
+  document.addEventListener("DOMContentLoaded", init);
 }else{
-  boot();
+  init();
 }
 </script>
 </body>
