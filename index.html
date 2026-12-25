@@ -266,6 +266,11 @@
   .day-view-tabs button{flex:1;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--muted);font-weight:800;font-size:14px;font-family:inherit;cursor:pointer}
   .day-view-tabs button.on{background:#0f172a;color:#fff;border-color:#0f172a}
   .day-view-card[data-tview="timeline"] .list-wrap{display:none}
+  .guide{border:1px solid #bae6fd;background:#f0f9ff;border-radius:12px;margin-bottom:8px}
+  .guide summary{cursor:pointer;padding:12px 14px;font-size:17px;font-weight:800;color:#075985}
+  .guide .gbody{padding:0 14px 12px;font-size:16px;line-height:1.55;color:#0f172a;overflow-wrap:anywhere}
+  .guide .gbody p{margin:0 0 6px}
+  .guide .gbody p.li{padding-left:16px;text-indent:-12px}
   .day-view-card[data-tview="list"] .timeline-wrap{display:none}
   .tl-track{position:relative;margin:6px 0 12px 46px;border-left:2px solid #e5e7eb}
   .tl-line{position:absolute;left:0;right:0;border-top:1px solid #f1f5f9;pointer-events:none}
@@ -2830,6 +2835,7 @@ function renderTimeline(){
           <div><label>날짜</label><input type="date" data-day="${i}" data-key="date" value="${escapeHtml(d.date)}"></div>
           <div><label>메모</label><input type="text" data-day="${i}" data-key="note" value="${escapeHtml(d.note)}" placeholder="예: 가족 전체 참가"></div>
         </div>
+        <div style="margin-bottom:8px"><label>이동 안내 (제목 줄은 "# "로 시작)</label><textarea rows="4" data-day="${i}" data-key="guide" style="width:100%;box-sizing:border-box;font:inherit;font-size:16px">${escapeHtml(d.guide || "")}</textarea></div>
         ${places || "<div class='empty'>방문지를 추가하세요.</div>"}
         ${nearbyBlock(i)}
       </div>`;
@@ -3138,6 +3144,30 @@ function renderTimelineBlock(i, d){
   return `<div class="timeline-wrap">${items.length ? `<div class="tl-hint no-print">장소를 꾹 누른 채 위아래로 끌면 시간이 10분씩 바뀝니다.</div>` : ""}${trackHtml}${untimedHtml}${editorHtml}${addHtml}</div>`;
 }
 
+/* 날짜별 이동 안내: "# 제목" 줄마다 접는 칸 하나, "- " 줄은 항목, **굵게** */
+const guideOpen = new Set();
+function guideHtml(d){
+  const secs = [];
+  String(d.guide || "").split(/\r?\n/).forEach(line => {
+    const t = line.trim();
+    if (!t) return;
+    if (t.startsWith("# ")){ secs.push({ title: t.slice(2), body: [] }); return; }
+    if (!secs.length) secs.push({ title: "이동 안내", body: [] });
+    const li = t.startsWith("- ");
+    const txt = escapeHtml(li ? t.slice(2) : t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+    secs[secs.length - 1].body.push(li ? `<p class="li">• ${txt}</p>` : `<p>${txt}</p>`);
+  });
+  return secs.map(x => {
+    const key = (d._id || d.date || "") + "|" + x.title;
+    return `<details class="guide" data-guide="${escapeHtml(key)}"${guideOpen.has(key) ? " open" : ""}><summary>${escapeHtml(x.title)}</summary><div class="gbody">${x.body.join("")}</div></details>`;
+  }).join("");
+}
+document.addEventListener("toggle", e => {
+  const g = e.target;
+  if (!g.matches || !g.matches("details[data-guide]") || !g.isConnected) return;
+  if (g.open) guideOpen.add(g.dataset.guide); else guideOpen.delete(g.dataset.guide);
+}, true);
+
 function renderViewDay(){
   const el = document.getElementById("dayViewCard");
   if (!el) return;
@@ -3273,7 +3303,7 @@ function renderViewDay(){
 
   const tabsHtml = `<div class="day-view-tabs no-print"><button type="button" data-tl-tab="list" class="${dayViewTab === "list" ? "on" : ""}">목록</button><button type="button" data-tl-tab="timeline" class="${dayViewTab === "timeline" ? "on" : ""}">시간표</button></div>`;
   el.setAttribute("data-tview", dayViewTab);
-  el.innerHTML = headerHtml + tabsHtml + renderTimelineBlock(i, d) + `<div class="list-wrap">${listHtml}</div>`;
+  el.innerHTML = headerHtml + guideHtml(d) + tabsHtml + renderTimelineBlock(i, d) + `<div class="list-wrap">${listHtml}</div>`;
 }
 function renderView(){
   const h = state.hotel;
