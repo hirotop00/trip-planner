@@ -275,6 +275,10 @@
   .tl-fixed .tl-fixed-label{font-weight:800;font-size:12px}
   .tl-fixed .tl-fixed-sub{font-size:11px;color:#64748b;margin-top:2px}
   .tl-slot{position:absolute;left:0;right:0;border:1px solid var(--line);border-left:6px solid #f97316;border-radius:12px;background:#fff;padding:6px 10px;padding-right:74px;cursor:pointer;overflow:hidden;z-index:2;box-shadow:0 2px 8px rgba(15,23,42,.06)}
+  .tl-slot,.tl-untimed-row{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .tl-slot.drag{z-index:6;opacity:.92;overflow:visible;cursor:grabbing;box-shadow:0 10px 26px rgba(15,23,42,.35);outline:3px solid #0e7490}
+  .tl-drag-time{position:absolute;right:0;top:-34px;background:#0e7490;color:#fff;border-radius:8px;padding:4px 10px;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
+  .tl-hint{font-size:12px;color:var(--muted);margin:8px 0 0}
   .tl-slot:hover{box-shadow:0 4px 14px rgba(15,23,42,.14)}
   .tl-slot.sel{outline:3px solid #0f172a;outline-offset:1px}
   .tl-slot.overlap{border-color:#ef4444;box-shadow:inset 0 0 0 1.5px #ef4444}
@@ -2917,7 +2921,7 @@ function parseTimeMin(t){
   return (v >= 0 && v < 24 * 60) ? v : null;
 }
 function minToTime(min){
-  min = Math.round(min / 30) * 30;
+  min = Math.round(min);
   min = ((min % 1440) + 1440) % 1440;
   return `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
 }
@@ -3131,7 +3135,7 @@ function renderTimelineBlock(i, d){
     </div>`;
   }
 
-  return `<div class="timeline-wrap">${trackHtml}${untimedHtml}${editorHtml}${addHtml}</div>`;
+  return `<div class="timeline-wrap">${items.length ? `<div class="tl-hint no-print">장소를 꾹 누른 채 위아래로 끌면 시간이 10분씩 바뀝니다.</div>` : ""}${trackHtml}${untimedHtml}${editorHtml}${addHtml}</div>`;
 }
 
 function renderViewDay(){
@@ -3598,6 +3602,163 @@ document.addEventListener("change", e => {
     tlSel = null; renderView();
   }
 });
+
+/* ================= 14차: 꾹 눌러 끌어서 시간 바꾸기 =================== */
+const TL_STEP = 10, TL_HOLD = 350;
+let tlDrag = null;       // 누르는 중이거나 끄는 중. on이 참이면 끄는 중
+let tlDragEnd = 0;       // 끌기가 끝난 시각. 바로 뒤에 오는 클릭을 무시한다
+function tlDragStart(){
+  const g = tlDrag, track = document.getElementById("tlTrack");
+  if (!g || g.on) return;
+  if (!track || !g.src.isConnected){ tlDragStop(false); return; }
+  g.on = true;
+  g.track = track;
+  g.dur = placeDur(g.p);
+  if (g.untimed){
+    // 시간 미정인 곳은 손가락 자리에 새 칸을 만들어 끈다
+    g.el = document.createElement("div");
+    g.el.className = "tl-slot";
+    g.el.style.height = Math.max(g.dur * TL_PX, 28) + "px";
+    g.el.innerHTML = '<div class="tl-slot-name"></div><div class="tl-slot-meta"></div>';
+    g.el.firstChild.textContent = g.p.name;
+    track.appendChild(g.el);
+    g.grab = 14;
+  } else {
+    g.el = g.src;
+    g.grab = g.y0 - g.src.getBoundingClientRect().top;
+  }
+  g.el.classList.add("drag");
+  g.tag = document.createElement("div");
+  g.tag.className = "tl-drag-time";
+  g.el.appendChild(g.tag);
+  if (navigator.vibrate) try { navigator.vibrate(25); } catch(e){}
+  tlDragMove();
+  g.raf = requestAnimationFrame(tlDragScroll);
+}
+function tlDragMove(){
+  const g = tlDrag;
+  if (!g.track.isConnected){ tlDragStop(false); return; }
+  const top = g.track.getBoundingClientRect().top;
+  g.out = g.untimed && g.y < top - 10;
+  const raw = TL_START + (g.y - g.grab - top) / TL_PX;
+  const last = Math.max(TL_START, TL_END - g.dur);
+  // 움직이지 않았으면 10분 단위가 아닌 시각도 그대로 둔다
+  g.min = !g.untimed && !g.moved ? g.from : Math.max(TL_START, Math.min(last, Math.round(raw / TL_STEP) * TL_STEP));
+  g.el.style.top = (g.min - TL_START) * TL_PX + "px";
+  g.el.style.visibility = g.out ? "hidden" : "";
+  g.tag.textContent = minToTime(g.min);
+  const meta = g.el.querySelector(".tl-slot-meta");
+  if (meta) meta.textContent = minToTime(g.min) + "~" + minToTime(g.min + g.dur);
+}
+function tlDragScroll(){
+  const g = tlDrag;
+  if (!g || !g.on) return;
+  const edge = 90, low = innerHeight - edge;
+  const by = g.y < edge ? (g.y - edge) / 8 : g.y > low ? (g.y - low) / 8 : 0;
+  if (by && g.moved){
+    const before = scrollY;
+    window.scrollBy({ top: Math.max(-12, Math.min(12, by)), behavior: "instant" });
+    if (scrollY !== before) tlDragMove();
+  }
+  if (tlDrag) g.raf = requestAnimationFrame(tlDragScroll);
+}
+function tlDragStop(save){
+  const g = tlDrag;
+  if (!g) return;
+  tlDrag = null;
+  clearTimeout(g.timer);
+  cancelAnimationFrame(g.raf);
+  if (!g.on) return;
+  tlDragEnd = Date.now();
+  if (save && g.moved && !g.out && g.min !== g.from && g.track.isConnected){
+    const time = minToTime(g.min);
+    mutate(() => { g.p.time = time; }, { toast: `"${g.p.name}" ${time}` });
+  } else renderView();
+}
+document.addEventListener("pointerdown", e => {
+  if (tlDrag){ tlDragStop(false); return; } // 두 번째 손가락이 닿으면 그만둔다
+  if (e.button !== 0 || !e.isPrimary || !e.target.closest || e.target.closest("a,button")) return;
+  const src = e.target.closest("[data-tl-slot],[data-tl-untimed]");
+  if (!src) return;
+  const untimed = src.hasAttribute("data-tl-untimed");
+  const p = state.days[activeDay].places[Number(untimed ? src.dataset.tlUntimed : src.dataset.tlSlot)];
+  if (!p) return;
+  tlDrag = { id: e.pointerId, src, p, untimed, from: untimed ? null : parseTimeMin(p.time), x0: e.clientX, y0: e.clientY, y: e.clientY, mouse: e.pointerType === "mouse" };
+  tlDrag.timer = setTimeout(tlDragStart, TL_HOLD);
+});
+document.addEventListener("pointermove", e => {
+  const g = tlDrag;
+  if (!g || e.pointerId !== g.id) return;
+  g.y = e.clientY;
+  const far = Math.hypot(e.clientX - g.x0, e.clientY - g.y0);
+  if (!g.on){
+    if (far < 8) return;
+    if (!g.mouse){ tlDragStop(false); return; } // 꾹 누르기 전에 움직이면 화면 넘기기
+    clearTimeout(g.timer);
+    tlDragStart();
+    if (!tlDrag) return;
+  }
+  if (Math.abs(g.y - g.y0) >= 5) g.moved = true;
+  tlDragMove();
+});
+document.addEventListener("pointerup", e => { if (tlDrag && e.pointerId === tlDrag.id) tlDragStop(true); });
+document.addEventListener("pointercancel", e => { if (tlDrag && e.pointerId === tlDrag.id) tlDragStop(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") tlDragStop(false); });
+document.addEventListener("contextmenu", e => { if (tlDrag && !tlDrag.mouse) e.preventDefault(); });
+document.addEventListener("click", e => {
+  if (Date.now() - tlDragEnd < 400 && e.target.closest("#dayViewCard")){ e.preventDefault(); e.stopPropagation(); }
+}, true);
+document.getElementById("dayViewCard").addEventListener("touchmove", e => {
+  if (tlDrag && tlDrag.on && e.cancelable) e.preventDefault(); // 끄는 동안 화면이 넘어가지 않게
+}, { passive: false });
+
+/* ================= 14차: 새 판 자동 적용 =================== */
+/* 홈 화면에 설치한 앱은 닫지 않는 한 옛 화면이 남는다. 앱을 다시 열 때 서버의 파일 날짜를 보고 새 판이면 스스로 다시 연다 */
+const UPD_LS = "trip-update", UPD_BACK = "trip-resume";
+let updAt = 0, updTouch = 0;
+function updBusy(){
+  const typed = ["msInput", "syncToken"].some(id => { const el = document.getElementById(id); return el && el.value; });
+  return !!(syncTyping() || tlAdd || typed || syncBusy || location.hash.startsWith("#d=")
+    || document.getElementById("hotelModal").classList.contains("open"));
+}
+async function updCheck(quiet){
+  if (document.hidden || !/^https?:$/.test(location.protocol) || Date.now() - updAt < 20000) return;
+  updAt = Date.now();
+  try {
+    const url = location.href.split("#")[0];
+    const head = await fetch(url, { method: "HEAD", cache: "no-store" });
+    const at = Date.parse(head.headers.get("Last-Modified") || "");
+    if (!head.ok || !at || at <= Date.parse(document.lastModified) + 1000) return;
+    const [seen, when] = (sessionStorage.getItem(UPD_LS) || "").split("|").map(Number);
+    if (seen === at && Date.now() - when < 600000) return; // 같은 판으로 거듭 다시 열지 않게
+    const page = await fetch(url, { cache: "reload" });    // 브라우저에 남은 옛 파일을 새 파일로 바꾼다
+    if (!page.ok) return;
+    await page.text();
+    for (let n = 0; syncBusy && n < 40; n++) await new Promise(r => setTimeout(r, 250)); // 일정 맞추기가 끝날 때까지
+    if (updBusy() || (quiet && Date.now() - updTouch < 60000)){ updAt = 0; return; } // 쓰는 중이면 다음에
+    sessionStorage.setItem(UPD_LS, at + "|" + Date.now());
+    sessionStorage.setItem(UPD_BACK, JSON.stringify({ day: activeDay, tab: dayViewTab, y: scrollY }));
+    location.reload();
+  } catch(e){} // 인터넷이 없으면 다음에
+}
+function updResume(){
+  let r = null;
+  try { r = JSON.parse(sessionStorage.getItem(UPD_BACK) || "null"); sessionStorage.removeItem(UPD_BACK); } catch(e){}
+  if (!r) return;
+  if (state.days[r.day]) activeDay = r.day;
+  if (r.tab === "list" || r.tab === "timeline") dayViewTab = r.tab;
+  renderAll();
+  window.scrollTo({ top: r.y || 0, behavior: "instant" });
+  showToast("앱이 새 판으로 바뀌었습니다.");
+}
+function updStart(){
+  updResume();
+  document.addEventListener("pointerdown", () => { updTouch = Date.now(); }, true);
+  document.addEventListener("visibilitychange", () => updCheck());
+  window.addEventListener("pageshow", () => updCheck());
+  setInterval(() => updCheck(true), 60000);
+  updCheck();
+}
 
 /* ================= events ==================== */
 function bindEvents(){
@@ -4094,7 +4255,7 @@ async function syncPut(token, snap, sha){
 }
 
 function syncTyping(){
-  if (pendingPaste) return true;
+  if (pendingPaste || tlDrag) return true;
   const el = document.activeElement;
   return !!(el && el.matches && el.matches("input,textarea,select") && el.id !== "syncToken" && Date.now() - syncInputAt < 20000);
 }
@@ -4357,6 +4518,7 @@ async function init(){
   renderAll(false);
   loadWeather();
   syncStart();
+  updStart();
 }
 if(document.readyState === "loading"){
   document.addEventListener("DOMContentLoaded", init);
